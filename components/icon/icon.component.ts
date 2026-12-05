@@ -77,7 +77,7 @@ export class IconComponent {
       'inline-flex align-middle',
       !sized && !/(?:^|\s)w-/.test(extra) && 'w-6',
       !sized && !/(?:^|\s)h-/.test(extra) && 'h-6',
-      !/(?:^|\s)(?:stroke-|text-|fill-)/.test(extra) && 'stroke-current',
+      !this.filled() && !/(?:^|\s)(?:stroke-|fill-)/.test(extra) && 'stroke-current',
       mirror && 'rtl:-scale-x-100',
       extra,
     );

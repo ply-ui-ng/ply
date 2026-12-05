@@ -3,7 +3,7 @@
   "name": "io.github.ply-ui-ng/ply-ui",
   "title": "Ply UI",
   "description": "List, search, and inspect Ply Angular + Tailwind copy-in components.",
-  "version": "0.1.22",
+  "version": "0.1.42",
   "websiteUrl": "https://ply-ui.com/getting-started/#ai-agents-mcp",
   "repository": {
     "url": "https://github.com/ply-ui-ng/ply",

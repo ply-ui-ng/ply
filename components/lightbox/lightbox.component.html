@@ -167,21 +167,19 @@
         } @else {
           <div
             role="status"
-            class="relative z-1 px-6 text-center text-sm text-slate-300"
-            (click)="$event.stopPropagation()">
+            class="relative z-1 px-6 text-center text-sm text-slate-300">
             {{ i18n.videoUnavailable }}
           </div>
         }
       } @else if (activeType() === 'pdf') {
         @if (pdfUrl(); as url) {
-          <div class="absolute inset-0 z-1 p-4 sm:p-16" (click)="$event.stopPropagation()">
+          <div class="absolute inset-0 z-1 p-4 sm:p-16">
             <iframe class="h-full w-full border-0 bg-white" [src]="url" [title]="activeAlt() || 'PDF'"></iframe>
           </div>
         } @else {
           <div
             role="status"
-            class="relative z-1 px-6 text-center text-sm text-slate-300"
-            (click)="$event.stopPropagation()">
+            class="relative z-1 px-6 text-center text-sm text-slate-300">
             {{ i18n.pdfUnavailable }}
           </div>
         }

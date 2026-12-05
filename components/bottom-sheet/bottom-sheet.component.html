@@ -16,7 +16,8 @@
   role="dialog"
   aria-modal="true"
   [attr.aria-label]="sheetLabel()"
-  (click)="$event.stopPropagation()">
+  (click)="$event.stopPropagation()"
+  (keydown.escape)="onBackdropClick()">
 
   @if (showHandle()) {
   <div class="flex justify-center py-3 cursor-grab active:cursor-grabbing touch-none shrink-0"

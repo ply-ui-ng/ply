@@ -93,7 +93,7 @@ class OpenMenubarHostComponent {}
     <ply-dialog>
       <ply-dialog-header>
         <h2>Confirm delete</h2>
-        <button type="button" ply-dialog-close></button>
+        <button type="button" ply-dialog-close><span aria-hidden="true">×</span></button>
       </ply-dialog-header>
       <ply-dialog-body>
         <p>This cannot be undone.</p>

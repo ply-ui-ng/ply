@@ -81,10 +81,9 @@ export class DialogService {
     const dialogContext = new DialogContext<TData, TResult>();
     dialogContext.data = data;
 
-    if (finalOptions.hideOnBackdropClick !== false) {
-      containerRef.instance.context = dialogContext as DialogContext<unknown, unknown>;
-      containerRef.changeDetectorRef.detectChanges();
-    }
+    containerRef.instance.context = dialogContext as DialogContext<unknown, unknown>;
+    containerRef.instance.hideOnBackdropClick = finalOptions.hideOnBackdropClick !== false;
+    containerRef.changeDetectorRef.detectChanges();
 
     const dialogInjector = Injector.create({
       providers: [{ provide: DialogContext, useValue: dialogContext }],

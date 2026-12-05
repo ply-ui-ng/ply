@@ -76,13 +76,16 @@ export function getLicenseKey(): string | undefined {
   return firstEnv('PLY_LICENSE_KEY', 'BASE_UI_LICENSE_KEY');
 }
 
+const FETCH_TIMEOUT_MS = 15_000;
+
 async function fetchText(url: string, headers: Record<string, string> = {}): Promise<string> {
   let res: Response;
   try {
     // Outbound GET to the Ply registry (or a PLY_* / BASE_UI_* registry URL mirror).
-    res = await fetch(url, { headers });
+    res = await fetch(url, { headers, signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
   } catch (err: any) {
-    throw new Error(`Network error while contacting the registry (${err.message}). Check your connection and try again.`);
+    const reason = err?.name === 'TimeoutError' ? `request timed out after ${FETCH_TIMEOUT_MS / 1000}s` : err?.message;
+    throw new Error(`Network error while contacting the registry (${reason}). Check your connection and try again.`);
   }
   if (res.status === 401 || res.status === 403) {
     throw new Error(`Your license key was rejected (HTTP ${res.status}). Check PLY_LICENSE_KEY, or contact support via ${SITE_URL}.`);

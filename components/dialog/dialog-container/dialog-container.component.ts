@@ -54,6 +54,7 @@ export class DialogContainerComponent implements DialogContainer, AfterViewInit,
   /** Browser-only DOM work below; prerendering runs these hooks too. */
   private readonly isSsrSafeBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   className = '';
+  hideOnBackdropClick = true;
 
   readonly container = viewChild.required('container', { read: ViewContainerRef });
   readonly dialogBox = viewChild<ElementRef<HTMLElement>>('dialogBox');
@@ -79,6 +80,12 @@ export class DialogContainerComponent implements DialogContainer, AfterViewInit,
   ngOnDestroy(): void {
     this.focusTrap?.destroy();
     this.previouslyFocused?.focus();
+  }
+
+  onBackdropClick(): void {
+    if (this.hideOnBackdropClick) {
+      this.context?.close();
+    }
   }
 
   @HostListener('document:keydown.escape')

@@ -12,6 +12,8 @@ export interface DialogContainer {
   container: Signal<ViewContainerRef>;
   /** Optional CSS class string applied to the container wrapper. */
   className: string;
+  /** Whether clicking the backdrop closes the dialog (default true). */
+  hideOnBackdropClick?: boolean;
   /**
    * Recompute aria-labelledby / aria-label after dialog content is inserted.
    * `ngAfterViewInit` runs before {@link DialogService} creates the body.

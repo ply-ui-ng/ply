@@ -52,4 +52,35 @@ describe('Streamable HTTP MCP', () => {
     });
     expect(allowed.status).not.toBe(401);
   });
+
+  it('returns 400 on malformed JSON bodies', async () => {
+    const origin = await listen({ host: '127.0.0.1', port: 0, readOnly: true });
+    const res = await fetch(`${origin}/mcp`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: '{not-json',
+    });
+    expect(res.status).toBe(400);
+  });
+
+  it('rejects non-local Origin headers when mutating tools are enabled', async () => {
+    const origin = await listen({ host: '127.0.0.1', port: 0, readOnly: false });
+    const denied = await fetch(`${origin}/mcp`, {
+      method: 'POST',
+      headers: { Origin: 'https://evil.example', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'ping' }),
+    });
+    expect(denied.status).toBe(403);
+  });
+
+  it('returns 413 when the request body exceeds 1 MiB', async () => {
+    const origin = await listen({ host: '127.0.0.1', port: 0, readOnly: true });
+    const oversized = 'a'.repeat(1024 * 1024 + 32);
+    const res = await fetch(`${origin}/mcp`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: oversized,
+    });
+    expect(res.status).toBe(413);
+  });
 });

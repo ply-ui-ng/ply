@@ -75,13 +75,16 @@ export function isSafeItemName(name: string): boolean {
   return /^[a-z0-9][a-z0-9-.]*$/i.test(name) && !name.includes('..');
 }
 
+const FETCH_TIMEOUT_MS = 15_000;
+
 async function fetchJson(url: string, headers: Record<string, string> = {}): Promise<unknown> {
   let res: Response;
   try {
-    res = await fetch(url, { headers });
+    res = await fetch(url, { headers, signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
   } catch (err: any) {
+    const reason = err?.name === 'TimeoutError' ? `request timed out after ${FETCH_TIMEOUT_MS / 1000}s` : err?.message;
     throw new Error(
-      `Network error while contacting the registry (${err.message}). Check your connection and try again.`
+      `Network error while contacting the registry (${reason}). Check your connection and try again.`
     );
   }
   if (res.status === 401 || res.status === 403) {
@@ -117,9 +120,10 @@ export async function fetchFreeItem(name: string): Promise<RegistryItem> {
 export async function fetchText(url: string): Promise<string> {
   let res: Response;
   try {
-    res = await fetch(url);
+    res = await fetch(url, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
   } catch (err: any) {
-    throw new Error(`Network error fetching ${url}: ${err.message}`);
+    const reason = err?.name === 'TimeoutError' ? `request timed out after ${FETCH_TIMEOUT_MS / 1000}s` : err?.message;
+    throw new Error(`Network error fetching ${url}: ${reason}`);
   }
   if (!res.ok) {
     throw new Error(`Failed to fetch ${url} (HTTP ${res.status}).`);

@@ -55,4 +55,24 @@ describe('DialogService direction', () => {
     const dir = pane?.getAttribute('dir') ?? pane?.closest('[dir]')?.getAttribute('dir');
     expect(dir).toBe('rtl');
   });
+
+  it('keeps Escape closing enabled when hideOnBackdropClick is false', async () => {
+    TestBed.configureTestingModule({
+      providers: [provideNoopAnimations()],
+    });
+    const service = TestBed.inject(DialogService);
+    let closed = false;
+    service.open(DialogSsrStubComponent, undefined, '', { hideOnBackdropClick: false }).subscribe(() => {
+      closed = true;
+    });
+
+    const backdrop = document.querySelector('[role="presentation"]') as HTMLElement;
+    backdrop.click();
+    await Promise.resolve();
+    expect(closed).toBe(false);
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    await Promise.resolve();
+    expect(closed).toBe(true);
+  });
 });

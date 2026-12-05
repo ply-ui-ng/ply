@@ -4,13 +4,13 @@ import { DialogCloseDirective } from './dialog-close.directive';
 import { provideBaseUiI18n } from '../i18n/i18n';
 
 @Component({
-  template: `<button type="button" ply-dialog-close></button>`,
+  template: `<button type="button" ply-dialog-close><span aria-hidden="true">×</span></button>`,
   imports: [DialogCloseDirective],
 })
 class CloseHostComponent {}
 
 @Component({
-  template: `<button type="button" ply-dialog-close [ariaLabel]="'Dismiss'"></button>`,
+  template: `<button type="button" ply-dialog-close [ariaLabel]="'Dismiss'"><span aria-hidden="true">×</span></button>`,
   imports: [DialogCloseDirective],
 })
 class LabeledCloseHostComponent {}

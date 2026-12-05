@@ -1,7 +1,7 @@
 <div class="absolute inset-0 flex items-center justify-center">
   <!-- Backdrop -->
-  <div role="presentation" class="absolute inset-0 bg-slate-900/50 dark:bg-slate-900/80 backdrop-blur-sm" [class.cursor-pointer]="!!context"
-    [@backdrop] (click)="context?.close()">
+  <div role="presentation" class="absolute inset-0 bg-slate-900/50 dark:bg-slate-900/80 backdrop-blur-sm" [class.cursor-pointer]="hideOnBackdropClick"
+    [@backdrop] (click)="onBackdropClick()">
   </div>
 
   <!-- Dialog Box -->

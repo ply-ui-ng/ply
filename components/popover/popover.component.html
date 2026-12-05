@@ -1,6 +1,7 @@
 <!-- Trigger wrapper — always in DOM, inline -->
 <span
   #triggerSlot
+  tabindex="-1"
   class="inline-block"
   (click)="toggle(); $event.stopPropagation()"
   (keydown.enter)="toggle(); $event.preventDefault()"

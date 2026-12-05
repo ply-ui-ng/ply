@@ -43,11 +43,28 @@ describe('IconComponent', () => {
   });
 
   it('should merge consumer classes via cn()', () => {
+    fixture.componentRef.setInput('class', 'stroke-blue-500');
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    expect(el.className).toContain('stroke-blue-500');
+    expect(el.className).toContain('inline-flex');
+    expect(el.className).not.toContain('stroke-current');
+  });
+
+  it('should keep stroke-current when text-* is passed on an outline icon', () => {
     fixture.componentRef.setInput('class', 'text-blue-500');
     fixture.detectChanges();
     const el: HTMLElement = fixture.nativeElement;
     expect(el.className).toContain('text-blue-500');
-    expect(el.className).toContain('inline-flex');
+    expect(el.className).toContain('stroke-current');
+  });
+
+  it('should omit stroke-current on filled icons', () => {
+    fixture.componentRef.setInput('filled', true);
+    fixture.componentRef.setInput('class', 'fill-red-500');
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    expect(el.className).toContain('fill-red-500');
     expect(el.className).not.toContain('stroke-current');
   });
 
