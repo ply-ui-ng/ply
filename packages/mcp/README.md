@@ -1,5 +1,7 @@
 # ply-ui-mcp
 
+[![Ply UI — listed on Serverdex](https://serverdex.io/brand/badge.svg)](https://serverdex.io/server/io-github-ply-ui-ng-ply-ui?utm_source=badge)
+
 MCP server for **Ply** at [ply-ui.com](https://ply-ui.com) — **236 components and blocks** (128 free MIT, 108 Pro). Coding agents can list, search, and install copy-in Angular + Tailwind components through typed tools.
 
 This is **not** [MUI Base UI](https://base-ui.com) (React). The npm name `base-ui-mcp` is a different, unrelated package.
@@ -8,7 +10,7 @@ The CLI remains the installer: `npx ply-ui-cli`. This server wraps that CLI and 
 
 The old npm name `base-ui-ng-mcp` is **deprecated** (name collision with [MUI Base UI](https://base-ui.com)). Use `npx -y ply-ui-mcp`.
 
-Docs: [Getting started — AI agents](https://ply-ui.com/getting-started/#ai-agents-mcp) · [Glama listing](https://glama.ai/mcp/servers/ply-ui-ng/ply) · [token walkthrough](https://ply-ui.com/learn/ai-agent-tokens-rich-text-editor/) · [design skill on init](https://ply-ui.com/learn/ply-ui-design-skill/)
+Docs: [Getting started — AI agents](https://ply-ui.com/getting-started/#ai-agents-mcp) · [Glama listing](https://glama.ai/mcp/servers/ply-ui-ng/ply) · [Serverdex](https://serverdex.io/server/io-github-ply-ui-ng-ply-ui) · [token walkthrough](https://ply-ui.com/learn/ai-agent-tokens-rich-text-editor/) · [design skill on init](https://ply-ui.com/learn/ply-ui-design-skill/)
 
 Recent Pro widgets in the catalog: listbox, split button, fieldset, inplace, order list, image compare, org chart, dock, terminal, tree table, cascade select, chart, gantt, diagram, pdf viewer, qr code, watermark, descriptions, and data view.
 

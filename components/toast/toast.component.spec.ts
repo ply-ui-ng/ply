@@ -84,6 +84,18 @@ describe('ToastComponent a11y', () => {
     expect(component.getContainerClasses('top-right')).toContain('right-6');
   });
 
+  it.each([false, true])('keeps a 16px side gap on phones (reduced motion: %s)', (reduced) => {
+    component.reducedMotion.set(reduced);
+    const classes = (position: ToastItem['position']) => component.getContainerClasses(position).split(' ');
+
+    for (const position of ['top-center', 'bottom-center', 'top-right', 'bottom-left'] as const) {
+      expect(classes(position)).toContain('w-[calc(100%-2rem)]');
+      expect(classes(position)).not.toContain('w-full');
+    }
+    expect(classes('top-right')).toEqual(expect.arrayContaining(['right-4', 'sm:right-6']));
+    expect(classes('bottom-left')).toEqual(expect.arrayContaining(['left-4', 'sm:left-6']));
+  });
+
   it('uses --ply-primary for primary toast chrome', () => {
     const toast = makeToast({ color: 'primary' });
     expect(component.getIconClasses(toast)).toContain('--ply-primary');

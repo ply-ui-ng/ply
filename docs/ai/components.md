@@ -736,7 +736,7 @@ Table whose rows expand into child rows. The first column is the tree. A flat so
 
 **Inputs:** `columns` (`TableColumn[]`), `nodes` (`{ data, children?, expanded? }[]`), `emptyMessage`, `class`.
 
-**Outputs:** `rowClick` with the activated node. The disclosure button does not emit it.
+**Outputs:** `rowClick` with the activated node. The disclosure button does not emit it. The activated row stays highlighted.
 
 Arrow right expands or moves into the child row. Arrow left collapses or moves to the parent. Install: `npx ply-ui-cli add tree-table`.
 
@@ -764,7 +764,7 @@ Select that opens the next column of options when a parent is chosen. The form v
 
 A list that selects one value or many. The form value is the option `value`, or a `string[]` when `multiple` is set.
 
-**Inputs:** `options` (`{ label, value, disabled? }[]`), `multiple`, `aria-label`, `emptyMessage`, `class`.
+**Inputs:** `options` (`{ label, value, description?, disabled? }[]`), `multiple`, `aria-label`, `emptyMessage`, `class`. `description` is an optional second line.
 
 Arrow keys move the focused row. Enter or Space selects it. Install: `npx ply-ui-cli add listbox`.
 
@@ -874,7 +874,7 @@ Install: `npx ply-ui-cli add dock`.
 
 A local command prompt that prints mapped replies. It does not run a shell. Known replies come from `responses`. `clear` empties the log.
 
-**Inputs:** `welcome`, `prompt`, `responses`, `aria-label`, `class`.
+**Inputs:** `title` (default `Terminal`, the window caption), `welcome`, `prompt`, `responses`, `aria-label`, `class`.
 
 **Outputs:** `submitted` with the submitted text.
 

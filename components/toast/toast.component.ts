@@ -230,17 +230,17 @@ export class ToastComponent {
   getContainerClasses(position: ToastPosition): string {
     const stacked = !this.reducedMotion();
     const layout = stacked
-      ? 'fixed z-[1200] pointer-events-auto w-full max-w-sm'
+      ? 'fixed z-[1200] pointer-events-auto w-[calc(100%-2rem)] max-w-sm'
       : this.isTop(position)
-        ? 'fixed z-[1200] flex flex-col-reverse gap-2 pointer-events-none w-full max-w-sm'
-        : 'fixed z-[1200] flex flex-col gap-2 pointer-events-none w-full max-w-sm';
+        ? 'fixed z-[1200] flex flex-col-reverse gap-2 pointer-events-none w-[calc(100%-2rem)] max-w-sm'
+        : 'fixed z-[1200] flex flex-col gap-2 pointer-events-none w-[calc(100%-2rem)] max-w-sm';
     const resolved = resolveCornerPosition(position, this.writingDirection());
     const positionMap: Record<string, string> = {
-      'top-right': 'top-6 right-6 items-end',
-      'top-left': 'top-6 left-6 items-start',
+      'top-right': 'top-6 right-4 sm:right-6 items-end',
+      'top-left': 'top-6 left-4 sm:left-6 items-start',
       'top-center': 'top-6 left-1/2 -translate-x-1/2 items-center',
-      'bottom-right': 'bottom-6 right-6 items-end',
-      'bottom-left': 'bottom-6 left-6 items-start',
+      'bottom-right': 'bottom-6 right-4 sm:right-6 items-end',
+      'bottom-left': 'bottom-6 left-4 sm:left-6 items-start',
       'bottom-center': 'bottom-6 left-1/2 -translate-x-1/2 items-center',
     };
     return `${layout} ${positionMap[resolved] ?? positionMap['top-right']}`;
@@ -324,18 +324,18 @@ export class ToastComponent {
     };
 
     if (!reduced) {
-      style.position = 'absolute';
-      style.left = '0';
-      style.right = '0';
+      style['position'] = 'absolute';
+      style['left'] = '0';
+      style['right'] = '0';
       if (top) {
-        style.top = '0';
+        style['top'] = '0';
       } else {
-        style.bottom = '0';
+        style['bottom'] = '0';
       }
     }
 
     if (hidden) {
-      style.pointerEvents = 'none';
+      style['pointerEvents'] = 'none';
     }
 
     return style;

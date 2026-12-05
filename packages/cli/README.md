@@ -1,5 +1,7 @@
 # ply-ui-cli
 
+[![Ply UI — listed on Serverdex](https://serverdex.io/brand/badge.svg)](https://serverdex.io/server/io-github-ply-ui-ng-ply-ui?utm_source=badge)
+
 CLI for **Ply** at [ply-ui.com](https://ply-ui.com) — **236 Angular + Tailwind CSS components and blocks** (128 free MIT, 108 Pro), copied straight into your project. You own the source: no runtime npm dependency, no closed-source compiled packages. Everything it installs is **SSR-safe**. Not [MUI Base UI](https://base-ui.com) (React).
 
 📝 **Changelog**: [ply-ui.com/changelog](https://ply-ui.com/changelog) · [CHANGELOG.md](https://github.com/ply-ui-ng/ply/blob/main/CHANGELOG.md)  
