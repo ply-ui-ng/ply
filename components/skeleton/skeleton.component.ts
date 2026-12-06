@@ -33,7 +33,7 @@ export class SkeletonComponent {
       'table-row': 'h-8 rounded w-full' };
     return cn(
       'bg-slate-200 dark:bg-slate-700',
-      this.animated() && 'animate-pulse',
+      this.animated() && 'animate-pulse motion-reduce:animate-none',
       variantClasses[this.variant()]
     );
   });

@@ -10,7 +10,7 @@
   }
   <ng-content></ng-content>
   @if (removable()) {
-  <button type="button" class="flex items-center justify-center focus:outline-none" (click)="handleRemove($event)"
+  <button type="button" class="flex items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ply-ring)]" (click)="handleRemove($event)"
     [attr.aria-label]="removeLabel()">
     <ply-icon name="close" [class]="closeIconClasses()" aria-hidden="true"></ply-icon>
   </button>

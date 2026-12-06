@@ -143,7 +143,7 @@ export class ProgressButtonComponent {
   protected readonly spinnerBorderPx = computed(() => (this.spinnerPx() >= 32 ? 3 : 2));
 
   protected readonly spinnerCls = computed(() =>
-    cn('animate-spin rounded-full border-solid', SPINNER_COLOR_CLASSES[this.resolvedSpinnerColor()]),
+    cn('animate-spin motion-reduce:animate-[spin_2.5s_linear_infinite] rounded-full border-solid', SPINNER_COLOR_CLASSES[this.resolvedSpinnerColor()]),
   );
 
   onClick(event: Event) {

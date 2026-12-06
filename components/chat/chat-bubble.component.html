@@ -13,6 +13,6 @@
   [class.rounded-es-sm]="!user()">
   <span class="whitespace-pre-wrap">{{ content() }}</span>
   @if (streaming()) {
-    <span class="ms-0.5 inline-block h-3.5 w-1 animate-pulse rounded-xs bg-current align-middle" aria-hidden="true"></span>
+    <span class="ms-0.5 inline-block h-3.5 w-1 animate-pulse motion-reduce:animate-none rounded-xs bg-current align-middle" aria-hidden="true"></span>
   }
 </div>

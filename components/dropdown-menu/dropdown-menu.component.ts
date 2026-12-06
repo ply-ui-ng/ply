@@ -57,7 +57,7 @@ export class DropdownMenuComponent<T> implements DropdownPanel<T> {
 
   readonly menuClasses = computed(
     () =>
-      'bg-white dark:bg-slate-800 rounded-md shadow-xl border border-slate-200 dark:border-slate-700 overflow-hidden min-w-40 outline-none',
+      'bg-white dark:bg-slate-800 rounded-[var(--ply-radius)] shadow-xl border border-slate-200 dark:border-slate-700 overflow-hidden min-w-40 outline-none',
   );
 
   /** Focus the first menu item after the overlay opens. */

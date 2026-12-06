@@ -19,7 +19,7 @@ describe('CardComponent', () => {
   it('should apply base host classes', () => {
     const el: HTMLElement = fixture.nativeElement;
     expect(el.className).toContain('bg-white');
-    expect(el.className).toContain('rounded-xl');
+    expect(el.className).toContain('rounded-[var(--ply-radius)]');
     expect(el.className).toContain('overflow-hidden');
   });
 

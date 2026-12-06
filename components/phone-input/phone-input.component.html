@@ -1,4 +1,4 @@
-<div class="flex items-center w-full border border-slate-300 dark:border-slate-700 rounded-lg relative bg-white dark:bg-slate-800 focus-within:border-slate-500! transition-colors" [class.opacity-50]="isDisabled()" [class.pointer-events-none]="isDisabled()">
+<div class="flex items-center w-full border border-slate-300 dark:border-slate-700 rounded-[var(--ply-radius)] relative bg-white dark:bg-slate-800 focus-within:border-[var(--ply-primary)] focus-within:ring-2 focus-within:ring-[var(--ply-ring)] transition-colors" [class.opacity-50]="isDisabled()" [class.pointer-events-none]="isDisabled()">
   
   <!-- Country Dropdown Trigger -->
   <div class="relative flex items-center">
@@ -6,7 +6,7 @@
       #buttonSlot
       type="button" 
       (click)="toggleDropdown()"
-      class="flex items-center gap-2 ps-3 pe-2 py-2.5 border-e border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors rounded-s-lg focus:outline-none"
+      class="flex items-center gap-2 ps-3 pe-2 py-2.5 border-e border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors rounded-s-[var(--ply-radius)] focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--ply-ring)]"
     >
       <span class="text-lg leading-none">{{ selectedCountry().flag }}</span>
       <span class="text-sm font-medium text-slate-600 dark:text-slate-300">{{ selectedCountry().dialCode }}</span>
@@ -26,7 +26,7 @@
           <button 
             type="button"
             (click)="selectCountry(country)"
-            class="flex w-full items-center justify-between px-3 py-2 text-start hover:bg-slate-100 dark:hover:bg-slate-700 focus:bg-slate-100 dark:focus:bg-slate-700 focus:outline-none transition-colors"
+            class="flex w-full items-center justify-between px-3 py-2 text-start hover:bg-slate-100 dark:hover:bg-slate-700 focus:bg-slate-100 dark:focus:bg-slate-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--ply-ring)] transition-colors"
           >
             <div class="flex items-center gap-2">
               <span class="text-lg leading-none">{{ country.flag }}</span>

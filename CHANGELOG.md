@@ -10,8 +10,11 @@ Also published at [https://ply-ui.com/changelog](https://ply-ui.com/changelog).
 
 ## December 2026
 
+- **Features** — add dark mode support and class merging to badge component and refine license validation worker
+- **Features** — **base:** standardize focus rings, touch targets, reduced motion, and --ply-radius
 - **Bug Fixes** — **toast:** keep a 16px gap from the phone edge
 - **Features** — restyle suite widgets around real jobs
+- **Bug Fixes** — harden security sinks, fix runtime bugs, enable strict TS, and clear lint warnings
 - **Chores** — bump jsdom from 30.1.3 to 31.0.1 (#292)
 
 ## November 2026

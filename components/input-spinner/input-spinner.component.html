@@ -1,5 +1,5 @@
 <div
-  class="flex items-center h-9 border border-slate-200 dark:border-slate-700 rounded-[8px] overflow-hidden bg-white dark:bg-slate-800 transition-colors duration-200 focus-within:border-blue-500"
+  class="flex items-center h-9 border border-slate-200 dark:border-slate-700 rounded-[var(--ply-radius)] overflow-hidden bg-white dark:bg-slate-800 transition-colors duration-200 focus-within:border-[var(--ply-primary)] focus-within:ring-2 focus-within:ring-[var(--ply-ring)]"
   [class.opacity-50]="isDisabled()" [class.pointer-events-none]="isDisabled()">
   <button ply-icon-button color="transparent" size="sm" type="button" class="h-full! w-9!"
     (click)="updateValue(false)" [disabled]="isDisabled() || value() <= min()">

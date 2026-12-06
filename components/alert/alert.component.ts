@@ -68,7 +68,7 @@ export class AlertComponent implements OnInit, OnDestroy {
   }
 
   readonly alertClasses = computed(() => {
-    const base = 'flex flex-col rounded-xl text-sm p-4 gap-3 not-prose border transition-all duration-200';
+    const base = 'flex flex-col rounded-[var(--ply-radius)] text-sm p-4 gap-3 not-prose border transition-all duration-200';
     const colorMap: Record<AlertVariant, Record<AlertColor, string>> = {
       soft: {
         '': 'bg-slate-100 text-slate-800 border-slate-200 dark:bg-slate-800/50 dark:text-slate-200 dark:border-slate-700',

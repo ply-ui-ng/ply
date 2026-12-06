@@ -5,7 +5,7 @@
 }
 
 <div tabindex="0"
-  class="relative flex min-h-9 w-full cursor-text flex-wrap items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-2.5 py-1 dark:border-slate-700 dark:bg-slate-800"
+  class="relative flex min-h-9 w-full cursor-text flex-wrap items-center gap-1.5 rounded-[var(--ply-radius)] border border-slate-300 bg-white px-2.5 py-1 transition-colors duration-200 focus-within:border-[var(--ply-primary)] focus-within:ring-2 focus-within:ring-[var(--ply-ring)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ply-ring)] dark:border-slate-700 dark:bg-slate-800"
   [class.opacity-50]="isDisabled()"
   [class.ring-1]="isOpen()"
   [class.ring-blue-500]="isOpen()"
@@ -38,7 +38,7 @@
   <ul
     [id]="listboxId"
     role="listbox"
-    class="absolute z-50 mt-1 max-h-48 w-full overflow-auto rounded-lg border border-slate-200 bg-white py-1 shadow-lg dark:border-slate-700 dark:bg-slate-800">
+    class="absolute z-50 mt-1 max-h-48 w-full overflow-auto rounded-[var(--ply-radius)] border border-slate-200 bg-white py-1 shadow-lg dark:border-slate-700 dark:bg-slate-800">
     @for (suggestion of filteredSuggestions(); track suggestion; let i = $index) {
       <li
         role="option"

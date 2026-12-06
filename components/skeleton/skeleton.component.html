@@ -5,13 +5,13 @@
     <div class="flex items-center gap-3">
       <div [class]="'h-8 w-8 rounded-full ' + containerClasses()"></div>
       <div class="flex-1 space-y-2">
-        <div class="h-2.5 w-3/4 rounded bg-slate-200 dark:bg-slate-700" [class.animate-pulse]="animated()"></div>
-        <div class="h-2 w-1/2 rounded bg-slate-200 dark:bg-slate-700" [class.animate-pulse]="animated()"></div>
+        <div class="h-2.5 w-3/4 rounded bg-slate-200 dark:bg-slate-700 motion-reduce:animate-none" [class.animate-pulse]="animated()"></div>
+        <div class="h-2 w-1/2 rounded bg-slate-200 dark:bg-slate-700 motion-reduce:animate-none" [class.animate-pulse]="animated()"></div>
       </div>
     </div>
-    <div class="h-2 rounded bg-slate-200 dark:bg-slate-700" [class.animate-pulse]="animated()"></div>
-    <div class="h-2 w-5/6 rounded bg-slate-200 dark:bg-slate-700" [class.animate-pulse]="animated()"></div>
-    <div class="h-2 w-2/3 rounded bg-slate-200 dark:bg-slate-700" [class.animate-pulse]="animated()"></div>
+    <div class="h-2 rounded bg-slate-200 dark:bg-slate-700 motion-reduce:animate-none" [class.animate-pulse]="animated()"></div>
+    <div class="h-2 w-5/6 rounded bg-slate-200 dark:bg-slate-700 motion-reduce:animate-none" [class.animate-pulse]="animated()"></div>
+    <div class="h-2 w-2/3 rounded bg-slate-200 dark:bg-slate-700 motion-reduce:animate-none" [class.animate-pulse]="animated()"></div>
   </div>
   }
 </div>
@@ -19,9 +19,9 @@
 <div class="space-y-2">
   @for (item of items(); track item) {
   <div class="flex items-center gap-4">
-    <div class="h-8 w-8 rounded-full bg-slate-200 dark:bg-slate-700" [class.animate-pulse]="animated()"></div>
-    <div class="flex-1 h-3 rounded bg-slate-200 dark:bg-slate-700" [class.animate-pulse]="animated()"></div>
-    <div class="h-3 w-6 rounded bg-slate-200 dark:bg-slate-700" [class.animate-pulse]="animated()"></div>
+    <div class="h-8 w-8 rounded-full bg-slate-200 dark:bg-slate-700 motion-reduce:animate-none" [class.animate-pulse]="animated()"></div>
+    <div class="flex-1 h-3 rounded bg-slate-200 dark:bg-slate-700 motion-reduce:animate-none" [class.animate-pulse]="animated()"></div>
+    <div class="h-3 w-6 rounded bg-slate-200 dark:bg-slate-700 motion-reduce:animate-none" [class.animate-pulse]="animated()"></div>
   </div>
   }
 </div>

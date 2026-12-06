@@ -41,7 +41,7 @@ export class AccordionComponent implements OnDestroy {
 
   protected readonly hostCls = computed(() =>
     cn(
-      'overflow-hidden flex flex-col rounded-xl border border-slate-300 dark:border-slate-700',
+      'overflow-hidden flex flex-col rounded-[var(--ply-radius)] border border-slate-300 dark:border-slate-700',
       this.extraClass()
     )
   );

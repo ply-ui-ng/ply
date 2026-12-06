@@ -25,7 +25,7 @@ export class SpinnerComponent {
   readonly color = input<SpinnerColor>('primary');
 
   readonly spinnerClasses = computed(() => {
-    const classes = ['border-solid', 'animate-spin', 'rounded-full', 'block'];
+    const classes = ['border-solid', 'animate-spin', 'motion-reduce:animate-[spin_2.5s_linear_infinite]', 'rounded-full', 'block'];
 
     // Size
     switch (this.size()) {

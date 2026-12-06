@@ -23,7 +23,7 @@ export class CardComponent {
 
   protected readonly hostCls = computed(() =>
     cn(
-      'block bg-white dark:bg-slate-800 overflow-hidden rounded-xl border border-slate-200 dark:border-slate-700 not-prose',
+      'block bg-white dark:bg-slate-800 overflow-hidden rounded-[var(--ply-radius)] border border-slate-200 dark:border-slate-700 not-prose',
       this.extraClass()
     )
   );

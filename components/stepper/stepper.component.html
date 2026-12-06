@@ -50,7 +50,7 @@
     <div
         class="ply-stepper-content bg-white dark:bg-slate-800/50 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 md:p-8 shadow-sm min-h-50">
         @if (isSubmitted()) {
-        <div class="flex flex-col items-center justify-center py-8 text-center animate-in fade-in zoom-in duration-300">
+        <div class="flex flex-col items-center justify-center py-8 text-center animate-in fade-in zoom-in duration-300 motion-reduce:animate-none">
             <div class="w-20 h-20 bg-green-100 dark:bg-green-500/20 rounded-full flex items-center justify-center mb-4">
                 <ply-icon name="check" class="w-10 h-10 stroke-green-500"></ply-icon>
             </div>
@@ -60,7 +60,7 @@
         } @else {
         @for (step of steps(); track step; let i = $index) {
         @if (i === activeStepIndex()) {
-        <div class="animate-in fade-in slide-in-from-bottom-2 duration-300">
+        <div class="animate-in fade-in slide-in-from-bottom-2 duration-300 motion-reduce:animate-none">
             <ng-container [ngTemplateOutlet]="step.content()"></ng-container>
         </div>
         }

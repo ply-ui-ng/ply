@@ -42,7 +42,7 @@ export class RangeSliderComponent implements ControlValueAccessor {
   private onTouched: () => void = () => undefined;
 
   readonly trackClasses = computed(() => {
-    const base = 'w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full appearance-none cursor-pointer disabled:opacity-50 disabled:cursor-default focus:outline-none range-thumb';
+    const base = 'w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full appearance-none cursor-pointer disabled:opacity-50 disabled:cursor-default focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ply-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--ply-background)] range-thumb';
     const colorMap: Record<SliderColor, string> = {
       'primary': 'accent-blue-500',
       'success': 'accent-green-500',

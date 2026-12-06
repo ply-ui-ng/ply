@@ -747,13 +747,13 @@ Arrow right expands or moves into the child row. Arrow left collapses or moves t
 **Standalone:** true
 **Tier:** Pro
 
-Select that opens the next column of options when a parent is chosen. The form value is the path of `value` strings. `ply-select-tree` is one expandable list and one selected node.
+Select that opens each child level in a separate floating cascading submenu panel aligned beside its parent option. The form value is the path of `value` strings. `ply-select-tree` is one expandable list and one selected node.
 
 **Inputs:** `options` (`{ label, value, children?, disabled? }[]`), `placeholder`, `changeOnSelect`, `clearable`, `disabled`, `class`.
 
 **Outputs:** `selectionChange` with `string[] | null`.
 
-`changeOnSelect` writes a parent path and keeps the panel open. A leaf always writes the full path and closes. Install: `npx ply-ui-cli add cascade-select`.
+`changeOnSelect` writes a parent path and keeps the submenu open. ArrowRight opens a child flyout and ArrowLeft collapses it back to its parent (RTL-aware). A leaf always writes the full path and closes. Install: `npx ply-ui-cli add cascade-select`.
 
 ---
 
