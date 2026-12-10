@@ -154,7 +154,7 @@ export async function fetchItem(
     const key = getLicenseKey();
     if (!key) {
       throw new Error(
-        `'${name}' is a Pro component. Set the PLY_LICENSE_KEY environment variable to your license key.\nGet a license at ${SITE_URL}/pricing.`
+        `'${name}' is a Pro component. Set the PLY_LICENSE_KEY environment variable to your license key.\nAlready purchased? Setup guide (CLI & MCP): ${SITE_URL}/welcome-pro\nGet a license at ${SITE_URL}/pricing.`
       );
     }
     data = await fetchJson(`${PRO_REGISTRY_URL}/styles/default/${name}.json`, {

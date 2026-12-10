@@ -157,14 +157,14 @@ Run it after `init` or whenever components seem to be missing styles or icons.
 
 The free tier (**128 items**, MIT) covers all primitives (buttons, inputs, dialogs, tabs, selects, stacked toasts, and many more) plus all 19 form blocks — production-ready with no account or license.
 
-Pro components (**108 items**) cover pre-built blocks (blog cards, ecommerce blocks, media and social widgets), 18 full page layouts, and 36 advanced widgets like the data table, listbox, chart, gantt, diagram, pdf viewer, qr code, watermark, descriptions, data view, dock, terminal, rich text editor, and file upload. After purchase, set your license key once:
+Pro components (**108 items**) cover pre-built blocks (blog cards, ecommerce blocks, media and social widgets), 18 full page layouts, and 36 advanced widgets like the data table, listbox, chart, gantt, diagram, pdf viewer, qr code, watermark, descriptions, data view, dock, terminal, rich text editor, and file upload. After purchase, grab your key from the Polar Customer Portal (Benefits → License Keys) and set it once:
 
 ```bash
 export PLY_LICENSE_KEY=your-license-key
 npx ply-ui-cli add layout-dashboard
 ```
 
-Get a license and browse live previews of every component at [ply-ui.com](https://ply-ui.com).
+Full setup guide for CLI, MCP agents, and CI: [ply-ui.com/welcome-pro](https://ply-ui.com/welcome-pro). Get a license and browse live previews of every component at [ply-ui.com](https://ply-ui.com).
 
 ## Configuration
 

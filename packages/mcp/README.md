@@ -61,6 +61,27 @@ VS Code uses `servers` instead of `mcpServers` and needs a `type`. It starts the
 
 Set `PLY_CWD` to the **app root** (the folder with `ply-ui.json`), not this library’s repo. `${workspaceFolder}` works in Cursor and VS Code; Windsurf and Claude Desktop need an absolute path. Terminal agents (Claude Code, Codex, Grok Build, Kimi, Qwen) start the server in the folder you run them in, so run them from the app root. For `add` / `init` / `update` / `doctor` / `diff`, run `npx ply-ui-cli init --yes` in that app first.
 
+### Using a Ply Pro license key
+
+Never commit your license key to a git-tracked `.cursor/mcp.json` or `.agents/mcp_config.json`. Add `PLY_LICENSE_KEY` inside your **user-level** MCP config (e.g. `~/.cursor/mcp.json`, `~/.gemini/config/mcp_config.json`, or `claude mcp add -e PLY_LICENSE_KEY=…`), then reload your editor or MCP server:
+
+```json
+{
+  "mcpServers": {
+    "ply": {
+      "command": "npx",
+      "args": ["-y", "ply-ui-mcp"],
+      "env": {
+        "PLY_CWD": "${workspaceFolder}",
+        "PLY_LICENSE_KEY": "your-license-key-from-polar"
+      }
+    }
+  }
+}
+```
+
+Step-by-step setup for every editor, terminal, and CI: [ply-ui.com/welcome-pro](https://ply-ui.com/welcome-pro).
+
 ## Streamable HTTP
 
 ChatGPT and Gemini chat apps need a URL, not stdio. The hosted catalog is:

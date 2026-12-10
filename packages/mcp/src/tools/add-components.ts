@@ -119,7 +119,8 @@ export async function addComponents(
         {
           pro,
           pricingUrl: `${SITE_URL}/pricing`,
-          note: 'Set PLY_LICENSE_KEY on the MCP server process (BASE_UI_LICENSE_KEY still works), then retry. Free components can still be added with this tool.',
+          setupUrl: `${SITE_URL}/welcome-pro`,
+          note: `Set PLY_LICENSE_KEY in your user-level MCP server env (never commit it to git), restart the MCP server, then retry (BASE_UI_LICENSE_KEY still works). Setup guide: ${SITE_URL}/welcome-pro. Free components can still be added with this tool.`,
           freeCandidates: free,
         }
       );

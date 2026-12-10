@@ -137,6 +137,7 @@ export async function add(components: string[], options: AddOptions = {}) {
     console.error(`✖ The following components require a Ply Pro license: ${proItems.map((i) => i.name).join(', ')}`);
     console.error(`  Set the PLY_LICENSE_KEY environment variable to your license key.`);
     console.error(`  (BASE_UI_LICENSE_KEY is still accepted.)`);
+    console.error(`  Already purchased? Setup guide (CLI & MCP): ${SITE_URL}/welcome-pro`);
     console.error(`  Get a license at ${SITE_URL}/pricing.`);
     process.exitCode = 1;
     return;
