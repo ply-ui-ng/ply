@@ -170,7 +170,7 @@ export class CodeComponent implements OnDestroy {
     }
     if (source) source.style.display = 'none';
     target.innerHTML = html;
-    el.dataset.highlighted = 'true';
+    el.dataset['highlighted'] = 'true';
     this.watch(el);
   }
 
