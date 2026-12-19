@@ -83,6 +83,7 @@ export class CustomSelectComponent implements ControlValueAccessor, OnDestroy {
   private typeaheadBuffer = '';
   private typeaheadTimeout?: number;
   private positionTimeout?: number;
+  private scrollTimeout?: number;
 
   /** Returns the id of the currently highlighted option for aria-activedescendant. */
   activeDescendant(): string | null {
@@ -120,6 +121,7 @@ export class CustomSelectComponent implements ControlValueAccessor, OnDestroy {
   closeDropdown(): void {
     if (!this.isOpen()) return;
     window.clearTimeout(this.positionTimeout);
+    window.clearTimeout(this.scrollTimeout);
     this.isOpen.set(false);
     this.activeIndex.set(-1);
     this.clearTypeahead();
@@ -271,6 +273,7 @@ export class CustomSelectComponent implements ControlValueAccessor, OnDestroy {
   ngOnDestroy(): void {
     if (!this.isSsrSafeBrowser) return;
     window.clearTimeout(this.positionTimeout);
+    window.clearTimeout(this.scrollTimeout);
     this.removeOverlayListeners();
     this.clearTypeahead();
   }
@@ -320,8 +323,8 @@ export class CustomSelectComponent implements ControlValueAccessor, OnDestroy {
 
   private setActiveIndex(index: number): void {
     this.activeIndex.set(index);
-    window.clearTimeout(this.positionTimeout);
-    this.positionTimeout = window.setTimeout(() => this.scrollActiveOptionIntoView());
+    window.clearTimeout(this.scrollTimeout);
+    this.scrollTimeout = window.setTimeout(() => this.scrollActiveOptionIntoView());
   }
 
   private scrollActiveOptionIntoView(): void {

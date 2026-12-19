@@ -89,20 +89,25 @@ export class DrawerDirective<T> implements OnDestroy {
   }
 
   destroyDrawer(): void {
-    if (!this.overlayRef || !this.drawerOpen()) {
+    const ref = this.overlayRef;
+    if (!ref || !this.drawerOpen()) {
       return;
     }
 
     this.closingSubscription.unsubscribe();
+    this.closingSubscription = Subscription.EMPTY;
     this.drawerOpen.set(false);
-    this.overlayRef.detach();
+    this.overlayRef = undefined;
+    ref.dispose();
     // Return focus to the trigger, matching the other overlay components.
     this.elementRef.nativeElement.focus?.();
   }
 
   ngOnDestroy(): void {
-    if (this.overlayRef) {
-      this.overlayRef.dispose();
+    const ref = this.overlayRef;
+    if (ref) {
+      this.overlayRef = undefined;
+      ref.dispose();
     }
     this.closingSubscription.unsubscribe();
   }

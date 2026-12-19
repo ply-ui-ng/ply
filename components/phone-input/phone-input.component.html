@@ -6,11 +6,16 @@
       #buttonSlot
       type="button" 
       (click)="toggleDropdown()"
+      (keydown)="onTriggerKeydown($event)"
+      aria-haspopup="listbox"
+      [attr.aria-expanded]="dropdownOpen()"
+      [attr.aria-controls]="dropdownOpen() ? listboxId : null"
+      [attr.aria-label]="'Country code: ' + selectedCountry().name + ' ' + selectedCountry().dialCode"
       class="flex items-center gap-2 ps-3 pe-2 py-2.5 border-e border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors rounded-s-[var(--ply-radius)] focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--ply-ring)]"
     >
-      <span class="text-lg leading-none">{{ selectedCountry().flag }}</span>
+      <span class="text-lg leading-none" aria-hidden="true">{{ selectedCountry().flag }}</span>
       <span class="text-sm font-medium text-slate-600 dark:text-slate-300">{{ selectedCountry().dialCode }}</span>
-      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-slate-400">
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-slate-400" aria-hidden="true">
         <polyline points="6 9 12 15 18 9"></polyline>
       </svg>
     </button>
@@ -19,17 +24,25 @@
     @if (dropdownOpen()) {
       <div 
         #panel
+        [id]="listboxId"
+        role="listbox"
+        tabindex="-1"
+        aria-label="Select country"
         [style]="panelStyle()"
+        (keydown)="onListboxKeydown($event)"
         class="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-xl z-50 py-1 overflow-y-auto"
       >
-        @for (country of countries; track country.code) {
+        @for (country of countries; track country.code; let i = $index) {
           <button 
             type="button"
+            role="option"
+            [attr.aria-selected]="country.code === selectedCountry().code"
             (click)="selectCountry(country)"
+            (mouseenter)="activeOptionIndex.set(i)"
             class="flex w-full items-center justify-between px-3 py-2 text-start hover:bg-slate-100 dark:hover:bg-slate-700 focus:bg-slate-100 dark:focus:bg-slate-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--ply-ring)] transition-colors"
           >
             <div class="flex items-center gap-2">
-              <span class="text-lg leading-none">{{ country.flag }}</span>
+              <span class="text-lg leading-none" aria-hidden="true">{{ country.flag }}</span>
               <span class="text-sm text-slate-700 dark:text-slate-200">{{ country.name }}</span>
             </div>
             <span class="text-xs font-medium text-slate-500 dark:text-slate-400">{{ country.dialCode }}</span>
@@ -42,6 +55,7 @@
   <!-- Phone Number Input -->
   <input 
     type="tel" 
+    aria-label="Phone number"
     [value]="phoneNumber()"
     (input)="onInput($event)"
     (blur)="onTouched()"

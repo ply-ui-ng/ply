@@ -450,8 +450,20 @@ export class LightboxComponent {
   }
 }
 
+/** Strip ASCII control characters so obfuscated schemes like `java\tscript:` cannot bypass checks. */
+function stripControlChars(value: string): string {
+  let out = '';
+  for (let i = 0; i < value.length; i++) {
+    const code = value.charCodeAt(i);
+    if (code > 0x1f && code !== 0x7f) out += value[i];
+  }
+  return out;
+}
+
 /** http(s), blob, site-relative, and extensionless relative paths. Rejects javascript: and protocol-relative URLs. */
 function isSafeMediaUrl(src: string): boolean {
-  if (/^[a-z][a-z0-9+.-]*:/i.test(src)) return /^(https?:|blob:)/i.test(src);
-  return src.length > 0 && !src.startsWith('//');
+  const cleaned = stripControlChars(src).trim();
+  if (!cleaned || cleaned.startsWith('//')) return false;
+  if (/^[a-z][a-z0-9+.-]*:/i.test(cleaned)) return /^(https?:|blob:)/i.test(cleaned);
+  return true;
 }

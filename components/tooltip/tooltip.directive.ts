@@ -168,10 +168,14 @@ export class TooltipDirective implements OnDestroy {
       scrollStrategy: this.overlay.scrollStrategies.close(),
       panelClass: 'ply-tooltip-overlay-pane',
     });
-    this.overlayRef.detachments().subscribe(() => {
+    const ref = this.overlayRef;
+    ref.detachments().subscribe(() => {
       this.renderer.removeAttribute(this.el.nativeElement, 'aria-describedby');
-      this.overlayRef = null;
-      this.tooltip = null;
+      if (this.overlayRef === ref) {
+        this.overlayRef = null;
+        this.tooltip = null;
+        ref.dispose();
+      }
     });
 
     const tooltip = this.renderer.createElement('span') as HTMLElement;

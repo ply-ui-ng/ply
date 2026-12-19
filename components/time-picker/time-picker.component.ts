@@ -18,6 +18,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { isPlatformBrowser, NgTemplateOutlet } from '@angular/common';
+import { CdkTrapFocus } from '@angular/cdk/a11y';
 import { ConnectedPosition, Overlay, OverlayRef } from '@angular/cdk/overlay';
 import { TemplatePortal } from '@angular/cdk/portal';
 import { ControlValueAccessor, FormsModule, NG_VALUE_ACCESSOR } from '@angular/forms';
@@ -64,6 +65,7 @@ export function formatTimeValue(hours: number, minutes: number): string {
   imports: [
     FormsModule,
     NgTemplateOutlet,
+    CdkTrapFocus,
     IconComponent,
     InputGroupComponent,
     LabelComponent,
@@ -163,6 +165,7 @@ export class TimePickerComponent implements ControlValueAccessor, OnDestroy {
   private onChange: (v: string | null) => void = () => undefined;
   private onTouched: () => void = () => undefined;
   private overlayRef: OverlayRef | null = null;
+  private returnFocusEl: HTMLElement | null = null;
 
   readonly isPm = computed(() => this.hours() >= 12);
 
@@ -200,14 +203,25 @@ export class TimePickerComponent implements ControlValueAccessor, OnDestroy {
 
   open(): void {
     if (this.isDisabled() || this.inline() || this.isOpen()) return;
+    this.returnFocusEl = this.isSsrSafeBrowser
+      ? (document.activeElement as HTMLElement | null)
+      : null;
     this.onTouched();
     this.attachOverlay();
     if (this.overlayRef) this.isOpen.set(true);
   }
 
-  close(): void {
+  close(restoreFocus = false): void {
+    const wasOpen = this.isOpen();
     this.detachOverlay();
     this.isOpen.set(false);
+    if (restoreFocus && wasOpen) {
+      const target = this.returnFocusEl;
+      this.returnFocusEl = null;
+      target?.focus?.();
+    } else if (wasOpen) {
+      this.returnFocusEl = null;
+    }
   }
 
   ngOnDestroy(): void {
@@ -312,7 +326,13 @@ export class TimePickerComponent implements ControlValueAccessor, OnDestroy {
     this.overlayRef.overlayElement.style.overflow = 'visible';
     // Opening click must not hit the backdrop we just created.
     queueMicrotask(() => {
-      this.overlayRef?.backdropClick().pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.close());
+      this.overlayRef?.backdropClick().pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.close(true));
+      this.overlayRef?.keydownEvents().pipe(takeUntilDestroyed(this.destroyRef)).subscribe((event) => {
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          this.close(true);
+        }
+      });
     });
     requestAnimationFrame(() => this.overlayRef?.updatePosition());
   }

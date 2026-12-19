@@ -10,6 +10,8 @@ Also published at [https://ply-ui.com/changelog](https://ply-ui.com/changelog).
 
 ## December 2026
 
+- **Chores** — **deps:** update Angular to 22.3.3/CDK 22.3.4/CLI 22.3.2 and fix strict TS in code & inbox-workspace
+- **Features** — **site,cli,mcp:** add /welcome-pro onboarding, fix pricing/templates conversion, and polish docs UX
 - **Features** — add dark mode support and class merging to badge component and refine license validation worker
 - **Features** — **base:** standardize focus rings, touch targets, reduced motion, and --ply-radius
 - **Bug Fixes** — **toast:** keep a 16px gap from the phone edge

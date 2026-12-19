@@ -34,6 +34,8 @@ export const COMMON_COUNTRIES: Country[] = [
   { code: 'ZA', name: 'South Africa', dialCode: '+27', flag: '🇿🇦' },
   { code: 'MX', name: 'Mexico', dialCode: '+52', flag: '🇲🇽' }];
 
+let phoneInputIdCounter = 0;
+
 /**
  * A phone number input component with a country selector.
  */
@@ -54,12 +56,14 @@ export class PhoneInputComponent implements ControlValueAccessor, OnDestroy {
   private readonly writingDirection = injectElementDirection();
   /** Prerendering destroys the app after render; there is nothing to unbind on the server. */
   private readonly isSsrSafeBrowser = isPlatformBrowser(inject(PLATFORM_ID));
+  readonly listboxId = `ply-phone-countries-${++phoneInputIdCounter}`;
   countries = COMMON_COUNTRIES;
   
   selectedCountry = signal<Country>(this.countries[0]);
   phoneNumber = signal<string>('');
   dropdownOpen = signal<boolean>(false);
   isDisabled = signal<boolean>(false);
+  activeOptionIndex = signal<number>(0);
 
   readonly buttonSlot = viewChild<ElementRef<HTMLButtonElement>>('buttonSlot');
   readonly panel = viewChild<ElementRef<HTMLElement>>('panel');
@@ -92,17 +96,20 @@ export class PhoneInputComponent implements ControlValueAccessor, OnDestroy {
 
   private openDropdown() {
     if (!this.isSsrSafeBrowser || this.isDisabled()) return;
+    const selectedIdx = this.countries.findIndex((c) => c.code === this.selectedCountry().code);
+    this.activeOptionIndex.set(selectedIdx >= 0 ? selectedIdx : 0);
     this.dropdownOpen.set(true);
     window.clearTimeout(this.openDropdownTimeout);
     this.openDropdownTimeout = window.setTimeout(() => {
       if (!this.dropdownOpen()) return;
       this.calcPosition();
+      this.focusActiveOption();
       window.addEventListener('scroll', this.reposition, true);
       window.addEventListener('resize', this.reposition);
     });
   }
 
-  private closeDropdown() {
+  private closeDropdown(restoreFocus = false) {
     if (!this.isSsrSafeBrowser) {
       this.dropdownOpen.set(false);
       return;
@@ -116,6 +123,67 @@ export class PhoneInputComponent implements ControlValueAccessor, OnDestroy {
     });
     window.removeEventListener('scroll', this.reposition, true);
     window.removeEventListener('resize', this.reposition);
+    if (restoreFocus) {
+      this.buttonSlot()?.nativeElement?.focus();
+    }
+  }
+
+  onTriggerKeydown(event: KeyboardEvent): void {
+    if (this.isDisabled()) return;
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      if (!this.dropdownOpen()) {
+        this.openDropdown();
+      } else {
+        this.moveActiveOption(event.key === 'ArrowDown' ? 1 : -1);
+      }
+    } else if (event.key === 'Escape' && this.dropdownOpen()) {
+      event.preventDefault();
+      this.closeDropdown(true);
+    }
+  }
+
+  onListboxKeydown(event: KeyboardEvent): void {
+    switch (event.key) {
+      case 'ArrowDown':
+        event.preventDefault();
+        this.moveActiveOption(1);
+        break;
+      case 'ArrowUp':
+        event.preventDefault();
+        this.moveActiveOption(-1);
+        break;
+      case 'Home':
+        event.preventDefault();
+        this.activeOptionIndex.set(0);
+        this.focusActiveOption();
+        break;
+      case 'End':
+        event.preventDefault();
+        this.activeOptionIndex.set(this.countries.length - 1);
+        this.focusActiveOption();
+        break;
+      case 'Escape':
+        event.preventDefault();
+        this.closeDropdown(true);
+        break;
+    }
+  }
+
+  private moveActiveOption(delta: number): void {
+    const len = this.countries.length;
+    if (!len) return;
+    const next = (this.activeOptionIndex() + delta + len) % len;
+    this.activeOptionIndex.set(next);
+    this.focusActiveOption();
+  }
+
+  private focusActiveOption(): void {
+    const panelEl = this.panel()?.nativeElement;
+    if (!panelEl) return;
+    const options = panelEl.querySelectorAll<HTMLButtonElement>('[role="option"]');
+    const target = options[this.activeOptionIndex()];
+    target?.focus();
   }
 
   private reposition = () => { if (this.dropdownOpen()) this.calcPosition(); };
@@ -152,7 +220,7 @@ export class PhoneInputComponent implements ControlValueAccessor, OnDestroy {
 
   selectCountry(country: Country) {
     this.selectedCountry.set(country);
-    this.closeDropdown();
+    this.closeDropdown(true);
     this.emitValue();
   }
 

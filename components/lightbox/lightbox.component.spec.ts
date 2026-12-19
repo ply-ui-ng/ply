@@ -61,10 +61,32 @@ class BrokenHostComponent {}
 })
 class MixedHostComponent {}
 
+@Component({
+  standalone: true,
+  imports: [LightboxComponent, LightboxThumbDirective],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <ply-lightbox>
+      <button type="button" ply-lightbox-thumb mediaType="pdf" fullSrc="java&#9;script:alert(1)" imageAlt="Tab">Tab</button>
+      <button type="button" ply-lightbox-thumb mediaType="pdf" [fullSrc]="ctrlSrc" imageAlt="Ctrl">Ctrl</button>
+    </ply-lightbox>
+  `,
+})
+class UnsafePdfHostComponent {
+  readonly ctrlSrc = '\x01javascript:alert(1)';
+}
+
 describe('LightboxComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [MultiHostComponent, SingleHostComponent, BrokenHostComponent, MixedHostComponent, NoopAnimationsModule],
+      imports: [
+        MultiHostComponent,
+        SingleHostComponent,
+        BrokenHostComponent,
+        MixedHostComponent,
+        UnsafePdfHostComponent,
+        NoopAnimationsModule,
+      ],
     }).compileComponents();
   });
 
@@ -191,5 +213,19 @@ describe('LightboxComponent', () => {
     lightbox.next();
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('[role="dialog"] video')?.getAttribute('src')).toContain('reel.webm');
+  });
+
+  it('should reject PDF URLs with control characters before trusting them', () => {
+    const fixture = TestBed.createComponent(UnsafePdfHostComponent);
+    fixture.detectChanges();
+    const lightbox = fixture.debugElement.children[0].componentInstance as LightboxComponent;
+
+    lightbox.open(0);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('[role="dialog"] iframe')).toBeNull();
+
+    lightbox.next();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('[role="dialog"] iframe')).toBeNull();
   });
 });

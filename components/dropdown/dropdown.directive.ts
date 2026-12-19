@@ -7,6 +7,7 @@ import {
   ViewContainerRef,
   inject,
   input,
+  signal,
 } from '@angular/core';
 import { DropdownPanel } from '../dropdown-menu/dropdown-panel';
 import { DropdownMenuComponent } from '../dropdown-menu/dropdown-menu.component';
@@ -51,7 +52,7 @@ import {
 })
 export class DropdownMenuDirective<T> implements OnDestroy, DropdownMenuStackEntry {
   private readonly writingDirection = injectElementDirection();
-  private isDropdownOpen = false;
+  private readonly isDropdownOpen = signal(false);
   private overlayRef?: OverlayRef;
   private closingSubscription = Subscription.EMPTY;
 
@@ -72,7 +73,7 @@ export class DropdownMenuDirective<T> implements OnDestroy, DropdownMenuStackEnt
 
   @HostBinding('attr.aria-expanded')
   get ariaExpanded(): boolean {
-    return this.isDropdownOpen;
+    return this.isDropdownOpen();
   }
 
   /**
@@ -82,7 +83,7 @@ export class DropdownMenuDirective<T> implements OnDestroy, DropdownMenuStackEnt
    * if (trigger.isOpen) { … }
    */
   get isOpen(): boolean {
-    return this.isDropdownOpen;
+    return this.isDropdownOpen();
   }
 
   @HostBinding('attr.aria-controls')
@@ -105,10 +106,10 @@ export class DropdownMenuDirective<T> implements OnDestroy, DropdownMenuStackEnt
     event.preventDefault();
     event.stopPropagation();
     if (this.isNestedTrigger()) {
-      if (!this.isDropdownOpen) this.openDropdown();
+      if (!this.isDropdownOpen()) this.openDropdown();
       return;
     }
-    this.isDropdownOpen ? this.menuStack.closeFrom(this, true) : this.openDropdown();
+    this.isDropdownOpen() ? this.menuStack.closeFrom(this, true) : this.openDropdown();
   }
 
   /**
@@ -131,7 +132,7 @@ export class DropdownMenuDirective<T> implements OnDestroy, DropdownMenuStackEnt
       case 'ArrowUp':
       case 'Enter':
       case ' ':
-        if (!this.isDropdownOpen) {
+        if (!this.isDropdownOpen()) {
           event.preventDefault();
           event.stopPropagation();
           this.openDropdown();
@@ -145,11 +146,11 @@ export class DropdownMenuDirective<T> implements OnDestroy, DropdownMenuStackEnt
           (event.key === 'ArrowLeft' && this.placement() === 'left');
         const forward = isInlineForwardKey(event.key, dir);
         const backward = isInlineBackwardKey(event.key, dir);
-        if (!this.isDropdownOpen && (physicalOpen || (this.isNestedTrigger() && forward))) {
+        if (!this.isDropdownOpen() && (physicalOpen || (this.isNestedTrigger() && forward))) {
           event.preventDefault();
           event.stopPropagation();
           this.openDropdown();
-        } else if (this.isDropdownOpen && this.isNestedTrigger() && backward) {
+        } else if (this.isDropdownOpen() && this.isNestedTrigger() && backward) {
           event.preventDefault();
           event.stopPropagation();
           this.menuStack.closeFrom(this, true);
@@ -157,7 +158,7 @@ export class DropdownMenuDirective<T> implements OnDestroy, DropdownMenuStackEnt
         break;
       }
       case 'Escape':
-        if (this.isDropdownOpen) {
+        if (this.isDropdownOpen()) {
           event.preventDefault();
           this.menuStack.closeFrom(this, true);
         }
@@ -185,7 +186,7 @@ export class DropdownMenuDirective<T> implements OnDestroy, DropdownMenuStackEnt
    */
   openDropdown(focusFirst = true): void {
     const dropdownPanel = this.dropdownPanel();
-    if (!dropdownPanel || this.isDropdownOpen) return;
+    if (!dropdownPanel || this.isDropdownOpen()) return;
 
     // Drop sibling / unrelated menus; keep ancestor cascade intact
     this.menuStack.closeNonAncestors(this.elementRef.nativeElement);
@@ -193,7 +194,7 @@ export class DropdownMenuDirective<T> implements OnDestroy, DropdownMenuStackEnt
     const nested = this.isNestedTrigger();
     const positions: ConnectedPosition[] = this.getPositions();
 
-    this.isDropdownOpen = true;
+    this.isDropdownOpen.set(true);
     this.overlayRef = this.overlay.create({
       direction: this.writingDirection(),
       // Only the root menu needs a backdrop; nested menus share the root dismiss target
@@ -251,15 +252,17 @@ export class DropdownMenuDirective<T> implements OnDestroy, DropdownMenuStackEnt
   }
 
   private destroyDropdown(restoreFocus = false): void {
-    if (!this.overlayRef || !this.isDropdownOpen) {
+    const ref = this.overlayRef;
+    if (!ref || !this.isDropdownOpen()) {
       return;
     }
 
     this.closingSubscription.unsubscribe();
     this.closingSubscription = Subscription.EMPTY;
-    this.isDropdownOpen = false;
+    this.isDropdownOpen.set(false);
+    this.overlayRef = undefined;
     this.menuStack.pop(this);
-    this.overlayRef.detach();
+    ref.dispose();
 
     if (restoreFocus) {
       this.elementRef.nativeElement.focus();
@@ -273,6 +276,6 @@ export class DropdownMenuDirective<T> implements OnDestroy, DropdownMenuStackEnt
       this.overlayRef = undefined;
     }
     this.closingSubscription.unsubscribe();
-    this.isDropdownOpen = false;
+    this.isDropdownOpen.set(false);
   }
 }
