@@ -7,7 +7,6 @@ import { Component,
   ElementRef,
   afterEveryRender,
   ChangeDetectionStrategy, booleanAttribute } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { IconComponent } from '../icon/icon.component';
 import { cn } from '../tw-merge/tw-merge';
@@ -23,7 +22,7 @@ import { cn } from '../tw-merge/tw-merge';
 @Component({
   selector: 'ply-select',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, IconComponent],
+  imports: [ IconComponent ],
   templateUrl: './select.component.html',
   host: { '[class]': 'hostCls()' },
   providers: [

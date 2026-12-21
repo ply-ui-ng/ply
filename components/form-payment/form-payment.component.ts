@@ -1,5 +1,4 @@
 import { ChangeDetectionStrategy, Component, output } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { CardBodyComponent } from '../card/card-body/card-body.component';
 import { CardComponent } from '../card/card.component';
@@ -23,10 +22,16 @@ export interface FormPaymentSubmit {
   selector: 'ply-form-payment',
   standalone: true,
   imports: [
-    CommonModule, FormsModule, CardComponent, CardBodyComponent,
-    InputGroupComponent, LabelComponent, BaseInputDirective, IconComponent,
+    FormsModule,
+    CardComponent,
+    CardBodyComponent,
+    InputGroupComponent,
+    LabelComponent,
+    BaseInputDirective,
+    IconComponent,
     BaseButtonDirective,
-    StrokedButtonDirective],
+    StrokedButtonDirective,
+  ],
   templateUrl: './form-payment.component.html'
 })
 export class FormPaymentComponent {

@@ -29,10 +29,18 @@ vi.mock('../sync', async (importOriginal) => {
   };
 });
 
+vi.mock('./add', () => ({
+  add: vi.fn(async () => undefined),
+}));
+
+import { fetchIndex } from '../registry';
 import { computeComponentDiff } from '../sync';
+import { add } from './add';
 import { update } from './update';
 
 const mockedDiff = vi.mocked(computeComponentDiff);
+const mockedFetchIndex = vi.mocked(fetchIndex);
+const mockedAdd = vi.mocked(add);
 
 function tempProject(): { cwd: string; file: string } {
   const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'base-ui-update-'));
@@ -221,5 +229,35 @@ describe('update --merge', () => {
     await update([], { yes: true, merge: true });
     expect(fs.readFileSync(file, 'utf8')).toBe('LOCAL');
     expect(process.exitCode).toBe(1);
+  });
+
+  it('auto-installs newly required registryDependencies after update', async () => {
+    const { cwd, file } = tempProject();
+    fs.writeFileSync(file, 'UPSTREAM');
+    lockAndChdir(cwd);
+    mockedAdd.mockClear();
+    mockedFetchIndex.mockResolvedValueOnce([
+      {
+        name: 'button',
+        tier: 'free',
+        category: 'component',
+        dependencies: [],
+        registryDependencies: ['icon'],
+      },
+    ]);
+    mockedDiff.mockResolvedValue({
+      name: 'button',
+      files: [
+        {
+          path: 'button.ts',
+          status: 'upstream-changed',
+          localContent: 'UPSTREAM',
+          upstreamContent: 'NEW',
+        },
+      ],
+    });
+
+    await update([], { yes: true });
+    expect(mockedAdd).toHaveBeenCalledWith(['icon'], { yes: true });
   });
 });

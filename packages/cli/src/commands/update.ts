@@ -5,7 +5,16 @@ import { readConfig } from '../config';
 import { readLockFile, writeLockFile, hashContent } from '../lockfile';
 import { isSafeFileName } from '../path-safety';
 import { fetchIndex } from '../registry';
-import { computeComponentDiff, hasChanges, renderDiff, ComponentDiff, FileDiff } from '../sync';
+import {
+  DEFAULT_DIFF_CONCURRENCY,
+  computeComponentDiff,
+  hasChanges,
+  mapWithConcurrency,
+  renderDiff,
+  ComponentDiff,
+  FileDiff,
+} from '../sync';
+import { add } from './add';
 import { writeSnapshot } from '../snapshot';
 import { mergeThreeWay } from '../merge';
 
@@ -76,10 +85,9 @@ export async function update(components: string[], options: UpdateOptions = {}) 
     process.exitCode = 1;
     return;
   }
-  const diffs: ComponentDiff[] = [];
-  for (const name of targets) {
-    diffs.push(await computeComponentDiff(name, componentsRoot, lock, index));
-  }
+  const diffs: ComponentDiff[] = await mapWithConcurrency(targets, DEFAULT_DIFF_CONCURRENCY, (name) =>
+    computeComponentDiff(name, componentsRoot, lock, index)
+  );
   spinner.stop();
 
   let updated = 0;
@@ -92,6 +100,7 @@ export async function update(components: string[], options: UpdateOptions = {}) 
   let conflictsMerged = 0;
   let conflictsMergeDirty = 0;
   const errored: string[] = [];
+  const appliedComponents = new Set<string>();
   let lockChanged = false;
 
   for (const result of diffs) {
@@ -152,6 +161,7 @@ export async function update(components: string[], options: UpdateOptions = {}) 
         lock.components[result.name].files[file.path] = hashContent(file.upstreamContent ?? '');
         writeSnapshot(result.name, file.path, file.upstreamContent ?? '');
         lockChanged = true;
+        appliedComponents.add(result.name);
         if (file.status === 'new-upstream') added++;
         else updated++;
         console.log(`  ${file.status === 'new-upstream' ? '+' : '↑'} ${result.name}/${file.path}`);
@@ -187,6 +197,7 @@ export async function update(components: string[], options: UpdateOptions = {}) 
             lock.components[result.name].files[file.path] = hashContent(merged.text);
             writeSnapshot(result.name, file.path, merged.text);
             lockChanged = true;
+            appliedComponents.add(result.name);
             if (merged.clean) {
               conflictsMerged++;
               console.log(`  ⋈ ${result.name}/${file.path}  (3-way merge, clean)`);
@@ -202,6 +213,7 @@ export async function update(components: string[], options: UpdateOptions = {}) 
           lock.components[result.name].files[file.path] = hashContent(file.upstreamContent ?? '');
           writeSnapshot(result.name, file.path, file.upstreamContent ?? '');
           lockChanged = true;
+          appliedComponents.add(result.name);
           conflictsToUpstream++;
           console.log(`  ↑ ${result.name}/${file.path}  (took upstream, your edits were overwritten)`);
         } else if (choice === 'save-aside') {
@@ -218,6 +230,22 @@ export async function update(components: string[], options: UpdateOptions = {}) 
 
   if (lockChanged) {
     writeLockFile(lock);
+  }
+
+  // Install any newly added registryDependencies required by updated components.
+  if (appliedComponents.size) {
+    const missingDeps = new Set<string>();
+    for (const name of appliedComponents) {
+      const entry = index.find((i) => i.name === name);
+      for (const dep of entry?.registryDependencies ?? []) {
+        if (!(dep in lock.components)) missingDeps.add(dep);
+      }
+    }
+    if (missingDeps.size) {
+      const depsList = [...missingDeps].sort();
+      console.log(`\nInstalling newly required component${depsList.length === 1 ? '' : 's'}: ${depsList.join(', ')}`);
+      await add(depsList, { yes: true });
+    }
   }
 
   console.log('');

@@ -1,7 +1,6 @@
 import { Component, computed, input ,
   ChangeDetectionStrategy
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { IconComponent } from '../icon/icon.component';
 import { AvatarShape, AvatarSize, AvatarStatus } from '../types';
 import { cn } from '../tw-merge/tw-merge';
@@ -15,7 +14,7 @@ import { cn } from '../tw-merge/tw-merge';
 @Component({
   selector: 'ply-avatar',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, IconComponent],
+  imports: [ IconComponent ],
   templateUrl: './avatar.component.html',
   host: { '[class]': 'hostCls()' } })
 export class AvatarComponent {

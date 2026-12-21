@@ -5,6 +5,7 @@ import {
   computeComponentDiff,
   hasChanges,
   hasConflicts,
+  mapWithConcurrency,
   type ComponentDiff,
   type FileStatus,
 } from './sync';
@@ -174,5 +175,21 @@ describe('computeComponentDiff', () => {
     expect(result.error).toMatch(/no longer available upstream/);
     expect(fetchIndex).not.toHaveBeenCalled();
     expect(fetchItem).not.toHaveBeenCalled();
+  });
+});
+
+describe('mapWithConcurrency', () => {
+  it('caps in-flight work and preserves result order', async () => {
+    let active = 0;
+    let peak = 0;
+    const out = await mapWithConcurrency([3, 1, 4, 2, 5], 2, async (n) => {
+      active++;
+      peak = Math.max(peak, active);
+      await new Promise((r) => setTimeout(r, n * 5));
+      active--;
+      return n * 10;
+    });
+    expect(out).toEqual([30, 10, 40, 20, 50]);
+    expect(peak).toBeLessThanOrEqual(2);
   });
 });

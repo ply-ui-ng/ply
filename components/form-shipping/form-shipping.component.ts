@@ -1,5 +1,4 @@
 import { ChangeDetectionStrategy, Component, output } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { CardBodyComponent } from '../card/card-body/card-body.component';
 import { CardComponent } from '../card/card.component';
@@ -30,10 +29,17 @@ export interface FormShippingSubmit {
   selector: 'ply-form-shipping',
   standalone: true,
   imports: [
-    CommonModule, FormsModule, CardComponent, CardBodyComponent,
-    InputGroupComponent, LabelComponent, BaseInputDirective, BaseAddonEndDirective, IconComponent,
+    FormsModule,
+    CardComponent,
+    CardBodyComponent,
+    InputGroupComponent,
+    LabelComponent,
+    BaseInputDirective,
+    BaseAddonEndDirective,
+    IconComponent,
     StrokedButtonDirective,
-    BaseTextareaDirective],
+    BaseTextareaDirective,
+  ],
   templateUrl: './form-shipping.component.html'
 })
 export class FormShippingComponent {

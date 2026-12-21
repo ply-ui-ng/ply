@@ -1,5 +1,4 @@
 import { ChangeDetectionStrategy, Component, output } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { CardComponent } from '../card/card.component';
 import { IconComponent } from '../icon/icon.component';
@@ -16,9 +15,13 @@ export interface FormNewsletterSubmit {
   selector: 'ply-form-newsletter',
   standalone: true,
   imports: [
-    CommonModule, FormsModule, CardComponent,
-    InputGroupComponent, BaseInputDirective, IconComponent,
-    BaseButtonDirective],
+    FormsModule,
+    CardComponent,
+    InputGroupComponent,
+    BaseInputDirective,
+    IconComponent,
+    BaseButtonDirective,
+  ],
   templateUrl: './form-newsletter.component.html'
 })
 export class FormNewsletterComponent {

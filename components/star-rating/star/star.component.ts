@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { Component, input, output, model, computed,
   ChangeDetectionStrategy, booleanAttribute } from '@angular/core';
 
@@ -13,7 +12,7 @@ let starIdCounter = 0;
 @Component({
     selector: 'ply-star',
   changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [CommonModule],
+    imports: [  ],
     templateUrl: './star.component.html'
 })
 export class StarComponent {

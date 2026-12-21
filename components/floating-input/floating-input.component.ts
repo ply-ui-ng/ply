@@ -6,7 +6,6 @@ import {
   computed,
   signal
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR, FormsModule } from '@angular/forms';
 import { cn } from '../tw-merge/tw-merge';
 
@@ -21,7 +20,7 @@ let floatingInputIdCounter = 0;
 @Component({
   selector: 'ply-floating-input',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, FormsModule],
+  imports: [ FormsModule ],
   providers: [
     {
       provide: NG_VALUE_ACCESSOR,

@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { Component, input, computed ,
   ChangeDetectionStrategy
 } from '@angular/core';
@@ -15,7 +14,7 @@ import { cn } from '../tw-merge/tw-merge';
 @Component({
   selector: 'ply-badge',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, BaseBadgeAddon],
+  imports: [ BaseBadgeAddon ],
   templateUrl: './badge.component.html',
   host: { '[class]': 'hostCls()' },
 })

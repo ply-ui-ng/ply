@@ -10,7 +10,7 @@ import {
   inject,
   PLATFORM_ID,
 } from '@angular/core';
-import { CommonModule, isPlatformBrowser } from '@angular/common';
+import { isPlatformBrowser } from '@angular/common';
 import { DropdownPanel } from './dropdown-panel';
 import { isInlineBackwardKey, isInlineForwardKey } from '../direction/direction';
 import { injectElementDirection } from '../direction/inject-direction';
@@ -33,7 +33,7 @@ let dropdownMenuIdCounter = 0;
 @Component({
   selector: 'ply-dropdown-menu',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule],
+  imports: [  ],
   templateUrl: './dropdown-menu.component.html',
 })
 export class DropdownMenuComponent<T> implements DropdownPanel<T> {

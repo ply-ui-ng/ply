@@ -5,7 +5,6 @@ import { Component,
 
   signal,
   ChangeDetectionStrategy, booleanAttribute } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR, FormsModule } from '@angular/forms';
 import { IconComponent } from '../icon/icon.component';
 import { IconButtonDirective } from '../button/ply-icon-button.directive';
@@ -20,7 +19,7 @@ import { cn } from '../tw-merge/tw-merge';
 @Component({
   selector: 'ply-input-spinner',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, FormsModule, IconComponent, IconButtonDirective],
+  imports: [ FormsModule, IconComponent, IconButtonDirective ],
   templateUrl: './input-spinner.component.html',
   host: { '[class]': 'hostCls()' },
   providers: [

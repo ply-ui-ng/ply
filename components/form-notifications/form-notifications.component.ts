@@ -1,5 +1,4 @@
 import { ChangeDetectionStrategy, Component, output } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { CardBodyComponent } from '../card/card-body/card-body.component';
 import { CardComponent } from '../card/card.component';
@@ -28,10 +27,18 @@ export interface FormNotificationsSubmit {
   selector: 'ply-form-notifications',
   standalone: true,
   imports: [
-    CommonModule, FormsModule, CardComponent, CardBodyComponent,
-    InputGroupComponent, LabelComponent, BaseInputDirective, BaseAddonEndDirective, IconComponent,
+    FormsModule,
+    CardComponent,
+    CardBodyComponent,
+    InputGroupComponent,
+    LabelComponent,
+    BaseInputDirective,
+    BaseAddonEndDirective,
+    IconComponent,
     BaseButtonDirective,
-    ToggleComponent, StrokedButtonDirective],
+    ToggleComponent,
+    StrokedButtonDirective,
+  ],
   templateUrl: './form-notifications.component.html'
 })
 export class FormNotificationsComponent {

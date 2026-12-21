@@ -1,5 +1,4 @@
 import { ChangeDetectionStrategy, Component, output } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { BadgeComponent } from '../badge/badge.component';
 import { CardComponent } from '../card/card.component';
@@ -20,9 +19,15 @@ export interface FormTeamInviteSubmit {
   selector: 'ply-form-team-invite',
   standalone: true,
   imports: [
-    CommonModule, FormsModule, CardComponent,
-    InputGroupComponent, LabelComponent, BaseInputDirective,
-    BaseButtonDirective, BadgeComponent, IconComponent, BaseAddonEndDirective
+    FormsModule,
+    CardComponent,
+    InputGroupComponent,
+    LabelComponent,
+    BaseInputDirective,
+    BaseButtonDirective,
+    BadgeComponent,
+    IconComponent,
+    BaseAddonEndDirective,
   ],
   templateUrl: './form-team-invite.component.html'
 })

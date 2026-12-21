@@ -3,7 +3,15 @@ import { ora } from '../vendor';
 import { readConfig } from '../config';
 import { readLockFile } from '../lockfile';
 import { fetchIndex } from '../registry';
-import { computeComponentDiff, hasChanges, hasConflicts, renderDiff, statusLabel } from '../sync';
+import {
+  DEFAULT_DIFF_CONCURRENCY,
+  computeComponentDiff,
+  hasChanges,
+  hasConflicts,
+  mapWithConcurrency,
+  renderDiff,
+  statusLabel,
+} from '../sync';
 import { CLI_NPX } from '../brand';
 
 export async function diff(components: string[]) {
@@ -39,10 +47,9 @@ export async function diff(components: string[]) {
     process.exitCode = 1;
     return;
   }
-  const results = [];
-  for (const name of targets) {
-    results.push(await computeComponentDiff(name, componentsRoot, lock, index));
-  }
+  const results = await mapWithConcurrency(targets, DEFAULT_DIFF_CONCURRENCY, (name) =>
+    computeComponentDiff(name, componentsRoot, lock, index)
+  );
   spinner.stop();
 
   let anyChanges = false;

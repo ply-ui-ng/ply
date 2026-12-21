@@ -1,5 +1,4 @@
 import { ChangeDetectionStrategy, Component, output } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { CardBodyComponent } from '../card/card-body/card-body.component';
 import { CardComponent } from '../card/card.component';
@@ -23,11 +22,18 @@ export interface FormReviewSubmit {
   selector: 'ply-form-review',
   standalone: true,
   imports: [
-    CommonModule, FormsModule, CardComponent, CardBodyComponent,
-    InputGroupComponent, LabelComponent, BaseInputDirective, IconComponent,
+    FormsModule,
+    CardComponent,
+    CardBodyComponent,
+    InputGroupComponent,
+    LabelComponent,
+    BaseInputDirective,
+    IconComponent,
     BaseButtonDirective,
-    StarRatingComponent, StarComponent,
-    BaseTextareaDirective],
+    StarRatingComponent,
+    StarComponent,
+    BaseTextareaDirective,
+  ],
   templateUrl: './form-review.component.html'
 })
 export class FormReviewComponent {

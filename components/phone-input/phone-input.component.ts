@@ -7,7 +7,7 @@ import {
   viewChild,
   OnDestroy,
   HostListener, PLATFORM_ID, inject } from '@angular/core';
-import { CommonModule, isPlatformBrowser } from '@angular/common';
+import { isPlatformBrowser } from '@angular/common';
 import { injectElementDirection } from '../direction/inject-direction';
 import { FormsModule, ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 
@@ -42,7 +42,7 @@ let phoneInputIdCounter = 0;
 @Component({
   selector: 'ply-phone-input',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, FormsModule],
+  imports: [ FormsModule ],
   providers: [
     {
       provide: NG_VALUE_ACCESSOR,

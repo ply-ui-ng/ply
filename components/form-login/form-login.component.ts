@@ -1,5 +1,4 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { CardComponent } from '../card/card.component';
@@ -20,7 +19,6 @@ export interface FormLoginSubmit {
   selector: 'ply-form-login',
   standalone: true,
   imports: [
-    CommonModule,
     FormsModule,
     RouterLink,
     CardComponent,

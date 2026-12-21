@@ -1,5 +1,4 @@
 import { ChangeDetectionStrategy, Component, output } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AvatarComponent } from '../avatar/avatar.component';
 import { CardBodyComponent } from '../card/card-body/card-body.component';
@@ -31,10 +30,19 @@ export interface FormProfileSettingsSubmit {
   selector: 'ply-form-profile-settings',
   standalone: true,
   imports: [
-    CommonModule, FormsModule, CardComponent, CardBodyComponent,
-    InputGroupComponent, LabelComponent, BaseInputDirective, BaseAddonEndDirective, IconComponent,
-    BaseButtonDirective, IconButtonDirective, IconStrokedButtonDirective,
-    BaseTextareaDirective, AvatarComponent
+    FormsModule,
+    CardComponent,
+    CardBodyComponent,
+    InputGroupComponent,
+    LabelComponent,
+    BaseInputDirective,
+    BaseAddonEndDirective,
+    IconComponent,
+    BaseButtonDirective,
+    IconButtonDirective,
+    IconStrokedButtonDirective,
+    BaseTextareaDirective,
+    AvatarComponent,
   ],
   templateUrl: './form-profile-settings.component.html'
 })

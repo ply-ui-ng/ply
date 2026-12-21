@@ -1,5 +1,4 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { CardComponent } from '../card/card.component';
@@ -35,10 +34,23 @@ export interface FormLoginTabsSubmit {
   selector: 'ply-form-login-tabs',
   standalone: true,
   imports: [
-    CommonModule, FormsModule, RouterLink, CardComponent, TabsComponent, TabComponent, TabLabelComponent, TabBodyComponent,
-    InputGroupComponent, LabelComponent, BaseInputDirective, BaseAddonEndDirective, IconComponent,
-    CheckboxComponent, BaseButtonDirective, IconStrokedButtonDirective,
-    BaseLinkDirective],
+    FormsModule,
+    RouterLink,
+    CardComponent,
+    TabsComponent,
+    TabComponent,
+    TabLabelComponent,
+    TabBodyComponent,
+    InputGroupComponent,
+    LabelComponent,
+    BaseInputDirective,
+    BaseAddonEndDirective,
+    IconComponent,
+    CheckboxComponent,
+    BaseButtonDirective,
+    IconStrokedButtonDirective,
+    BaseLinkDirective,
+  ],
   templateUrl: './form-login-tabs.component.html'
 })
 export class FormLoginTabsComponent {

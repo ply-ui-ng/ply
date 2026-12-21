@@ -1,5 +1,4 @@
 import { ChangeDetectionStrategy, Component, output } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { CardComponent } from '../card/card.component';
 import { IconComponent } from '../icon/icon.component';
@@ -22,10 +21,16 @@ export interface FormFeedbackSubmit {
   selector: 'ply-form-feedback',
   standalone: true,
   imports: [
-    CommonModule, FormsModule, CardComponent,
-    InputGroupComponent, LabelComponent, BaseInputDirective, BaseAddonEndDirective, IconComponent,
+    FormsModule,
+    CardComponent,
+    InputGroupComponent,
+    LabelComponent,
+    BaseInputDirective,
+    BaseAddonEndDirective,
+    IconComponent,
     BaseButtonDirective,
-    BaseTextareaDirective],
+    BaseTextareaDirective,
+  ],
   templateUrl: './form-feedback.component.html'
 })
 export class FormFeedbackComponent {

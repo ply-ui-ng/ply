@@ -1,6 +1,5 @@
 import { Component, computed, inject, input , signal,
   ChangeDetectionStrategy, booleanAttribute } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { IconComponent } from '../../icon/icon.component';
 import { ToggleButtonService } from '../toggle-button.service';
 import { BUTTON_GROUP } from '../button-group.token';
@@ -34,7 +33,7 @@ const ICON_SIZE_CLASSES: Record<GroupButtonSize, string> = {
 @Component({
   selector: 'ply-group-button-item',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, IconComponent],
+  imports: [ IconComponent ],
   templateUrl: './group-button.component.html',
   host: { '[class]': 'hostCls()' } })
 export class GroupButtonComponent {

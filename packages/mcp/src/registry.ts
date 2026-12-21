@@ -47,7 +47,13 @@ export const registryItemSchema = z.object({
   license: z.enum(['MIT', 'Ply Pro']).optional(),
 });
 
-export const registryIndexSchema = z.array(registryItemSchema.omit({ files: true }));
+export const registryIndexSchema = z.array(
+  registryItemSchema.omit({ files: true }).extend({
+    /** sha256 of the item payload, published by the build. Optional so an MCP
+     * newer than the deployed registry keeps working. */
+    digest: z.string().optional(),
+  })
+);
 
 export type RegistryItem = z.infer<typeof registryItemSchema>;
 export type RegistryIndexEntry = z.infer<typeof registryIndexSchema>[number];

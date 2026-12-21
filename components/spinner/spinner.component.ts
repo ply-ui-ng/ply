@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { Component, input, computed ,
   ChangeDetectionStrategy
 } from '@angular/core';
@@ -14,7 +13,7 @@ import { SpinnerColor, SpinnerSize } from "../types";
 @Component({
   selector: 'ply-spinner',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule],
+  imports: [  ],
   templateUrl: './spinner.component.html'
 })
 export class SpinnerComponent {

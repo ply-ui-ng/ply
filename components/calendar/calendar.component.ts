@@ -1,5 +1,4 @@
 import { Component, OnInit, input, output, model, computed, signal, inject, ChangeDetectionStrategy } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { inlineArrowDelta } from '../direction/direction';
 import { injectElementDirection } from '../direction/inject-direction';
 import { IconComponent } from '../icon/icon.component';
@@ -32,7 +31,7 @@ export interface CalendarDate {
 @Component({
   selector: 'ply-calendar',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, IconComponent, IconButtonDirective],
+  imports: [ IconComponent, IconButtonDirective ],
   templateUrl: './calendar.component.html',
   host: { '[class]': 'hostClass()' }
 })

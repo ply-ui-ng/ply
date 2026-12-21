@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { Component, forwardRef, input, model, computed ,
   signal,
   ChangeDetectionStrategy, booleanAttribute } from '@angular/core';
@@ -17,7 +16,7 @@ import { cn } from '../tw-merge/tw-merge';
 @Component({
   selector: 'ply-checkbox',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, IconComponent, FormsModule],
+  imports: [ IconComponent, FormsModule ],
   templateUrl: './checkbox.component.html',
   providers: [
     {

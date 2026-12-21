@@ -1,5 +1,4 @@
 import { ChangeDetectionStrategy, Component, output, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { BadgeComponent } from '../badge/badge.component';
 import { CardComponent } from '../card/card.component';
@@ -20,9 +19,14 @@ export interface FormBillingSubmit {
   selector: 'ply-form-billing',
   standalone: true,
   imports: [
-    CommonModule, FormsModule, CardComponent,
-    InputGroupComponent, LabelComponent, BaseInputDirective,
-    BaseButtonDirective, BadgeComponent, IconComponent
+    FormsModule,
+    CardComponent,
+    InputGroupComponent,
+    LabelComponent,
+    BaseInputDirective,
+    BaseButtonDirective,
+    BadgeComponent,
+    IconComponent,
   ],
   templateUrl: './form-billing.component.html'
 })

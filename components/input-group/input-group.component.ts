@@ -10,7 +10,6 @@ import {
   ChangeDetectionStrategy,
   booleanAttribute,
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { NgControl } from '@angular/forms';
 import { FormField } from '@angular/forms/signals';
 import { cn, FOCUS_RING_WITHIN } from '../tw-merge/tw-merge';
@@ -38,7 +37,7 @@ let inputGroupIdCounter = 0;
 @Component({
   selector: 'ply-input-group',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule],
+  imports: [  ],
   templateUrl: './input-group.component.html',
   host: {
     '[class]': 'hostCls()',

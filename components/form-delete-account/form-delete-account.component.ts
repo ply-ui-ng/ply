@@ -1,5 +1,4 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { CardComponent } from '../card/card.component';
@@ -18,9 +17,14 @@ export interface FormDeleteAccountSubmit {
   selector: 'ply-form-delete-account',
   standalone: true,
   imports: [
-    CommonModule, FormsModule, RouterLink, CardComponent,
-    InputGroupComponent, LabelComponent, BaseInputDirective,
-    BaseButtonDirective, IconComponent
+    FormsModule,
+    RouterLink,
+    CardComponent,
+    InputGroupComponent,
+    LabelComponent,
+    BaseInputDirective,
+    BaseButtonDirective,
+    IconComponent,
   ],
   templateUrl: './form-delete-account.component.html'
 })

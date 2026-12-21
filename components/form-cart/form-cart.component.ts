@@ -1,5 +1,4 @@
 import { ChangeDetectionStrategy, Component, output } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { CardBodyComponent } from '../card/card-body/card-body.component';
 import { CardComponent } from '../card/card.component';
 import { BaseButtonDirective } from '../button/ply-button.directive';
@@ -16,9 +15,11 @@ export interface FormCartSubmit {
   selector: 'ply-form-cart',
   standalone: true,
   imports: [
-    CommonModule, CardComponent, CardBodyComponent,
+    CardComponent,
+    CardBodyComponent,
     BaseButtonDirective,
-    StrokedButtonDirective],
+    StrokedButtonDirective,
+  ],
   templateUrl: './form-cart.component.html'
 })
 export class FormCartComponent {

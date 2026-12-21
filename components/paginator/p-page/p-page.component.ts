@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { Component, input ,
   ChangeDetectionStrategy, booleanAttribute } from '@angular/core';
 
@@ -11,7 +10,7 @@ import { Component, input ,
 @Component({
   selector: 'ply-p-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule],
+  imports: [  ],
   templateUrl: './p-page.component.html'
 })
 export class PPageComponent {

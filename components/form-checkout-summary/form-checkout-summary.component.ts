@@ -1,5 +1,4 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { CardBodyComponent } from '../card/card-body/card-body.component';
@@ -18,9 +17,14 @@ export interface FormCheckoutSummarySubmit {
   selector: 'ply-form-checkout-summary',
   standalone: true,
   imports: [
-    CommonModule, FormsModule, RouterLink, CardComponent, CardBodyComponent,
+    FormsModule,
+    RouterLink,
+    CardComponent,
+    CardBodyComponent,
     IconComponent,
-    CheckboxComponent, BaseButtonDirective],
+    CheckboxComponent,
+    BaseButtonDirective,
+  ],
   templateUrl: './form-checkout-summary.component.html'
 })
 export class FormCheckoutSummaryComponent {

@@ -1,5 +1,4 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { CardComponent } from '../card/card.component';
@@ -36,10 +35,24 @@ export interface FormSignupTabsSubmit {
   selector: 'ply-form-signup-tabs',
   standalone: true,
   imports: [
-    CommonModule, FormsModule, RouterLink, CardComponent, TabsComponent, TabComponent, TabLabelComponent, TabBodyComponent,
-    InputGroupComponent, LabelComponent, BaseInputDirective, BaseAddonEndDirective, IconComponent,
-    CheckboxComponent, BaseButtonDirective, IconButtonDirective, IconStrokedButtonDirective,
-    BaseLinkDirective],
+    FormsModule,
+    RouterLink,
+    CardComponent,
+    TabsComponent,
+    TabComponent,
+    TabLabelComponent,
+    TabBodyComponent,
+    InputGroupComponent,
+    LabelComponent,
+    BaseInputDirective,
+    BaseAddonEndDirective,
+    IconComponent,
+    CheckboxComponent,
+    BaseButtonDirective,
+    IconButtonDirective,
+    IconStrokedButtonDirective,
+    BaseLinkDirective,
+  ],
   templateUrl: './form-signup-tabs.component.html'
 })
 export class FormSignupTabsComponent {
