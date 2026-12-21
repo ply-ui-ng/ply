@@ -243,6 +243,9 @@ describe('update --merge', () => {
         category: 'component',
         dependencies: [],
         registryDependencies: ['icon'],
+        description: '',
+        usage: '',
+        keywords: [],
       },
     ]);
     mockedDiff.mockResolvedValue({
