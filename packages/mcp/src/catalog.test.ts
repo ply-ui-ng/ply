@@ -25,5 +25,6 @@ describe('server instructions', () => {
     expect(tools.add_components.outputSchema).toBeTruthy();
     expect(tools.update_components.outputSchema).toBeTruthy();
     expect(tools.diff_components.outputSchema).toBeTruthy();
+    expect(tools.set_theme.outputSchema).toBeTruthy();
   });
 });

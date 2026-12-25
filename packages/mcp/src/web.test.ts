@@ -104,11 +104,45 @@ describe('Web-standard MCP fetch', () => {
     };
     const tools = body.result?.tools ?? [];
     const names = tools.map((t) => t.name);
-    expect(names).toEqual(expect.arrayContaining(['list_components', 'search_components', 'get_component']));
+    expect(names).toEqual(
+      expect.arrayContaining([
+        'list_components',
+        'search_components',
+        'get_component',
+        'get_theme_css',
+        'get_recipe',
+      ])
+    );
     expect(names).not.toContain('add_components');
-    for (const name of ['list_components', 'search_components', 'get_component']) {
+    expect(names).not.toContain('set_theme');
+    for (const name of [
+      'list_components',
+      'search_components',
+      'get_component',
+      'get_theme_css',
+      'get_recipe',
+    ]) {
       const tool = tools.find((t) => t.name === name);
       expect(tool?.annotations?.readOnlyHint).toBe(true);
     }
+  });
+
+  it('lists curated MCP prompts over Streamable HTTP', async () => {
+    const res = await handleMcpFetch(
+      new Request('https://mcp.ply-ui.com/mcp', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json, text/event-stream',
+        },
+        body: JSON.stringify({ jsonrpc: '2.0', id: 3, method: 'prompts/list' }),
+      })
+    );
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as {
+      result?: { prompts?: { name: string }[] };
+    };
+    const promptNames = (body.result?.prompts ?? []).map((p) => p.name);
+    expect(promptNames).toEqual(expect.arrayContaining(['ply_recipe', 'ply_theme']));
   });
 });

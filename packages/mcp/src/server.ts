@@ -5,6 +5,7 @@ import { addComponents, addComponentsInput, addOutput } from './tools/add-compon
 import { diffComponents, diffComponentsInput, diffOutput } from './tools/diff-components';
 import { doctor, doctorInput, doctorOutput } from './tools/doctor';
 import { initProject, initProjectInput } from './tools/init-project';
+import { setTheme, setThemeInput, setThemeOutput } from './tools/set-theme';
 import { updateComponents, updateComponentsInput, updateOutput } from './tools/update-components';
 import { CLI_BIN } from './brand';
 
@@ -59,6 +60,19 @@ export function createMcpServer(options: CreateMcpServerOptions = {}): McpServer
         annotations: writeAnnotations,
       },
       async (args) => initProject(args)
+    );
+
+    server.registerTool(
+      'set_theme',
+      {
+        title: 'Write Ply theme tokens into Tailwind CSS',
+        description:
+          'Idempotently write or replace the Ply Tailwind v4 @theme and :root --ply-* token block (wrapped in /* ply-theme:start */ ... /* ply-theme:end */) inside the project Tailwind CSS entry file. Supports curated presets (blue, supabase, linear, tokyo-night, vercel, catppuccin, nord, violet, emerald, rose, orange) or custom hue, radius, font, density, and contrast. Use get_theme_css for a read-only preview.',
+        inputSchema: setThemeInput,
+        outputSchema: setThemeOutput,
+        annotations: writeAnnotations,
+      },
+      async (args) => setTheme(args)
     );
 
     server.registerTool(

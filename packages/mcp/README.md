@@ -88,7 +88,7 @@ ChatGPT and Gemini chat apps need a URL, not stdio. The hosted catalog is:
 
 **`https://mcp.ply-ui.com/mcp`**
 
-Health is `GET https://mcp.ply-ui.com/`. Catalog tools only (`list` / `search` / `get`). This host cannot install into a repo — it returns `installCommand` (`npx ply-ui-cli add <name>`). Set it up with [ChatGPT developer mode](https://developers.openai.com/api/docs/guides/developer-mode) or as a [Gemini custom app](https://support.google.com/gemini/answer/17209137).
+Health is `GET https://mcp.ply-ui.com/`. Catalog tools only (`list_components` / `search_components` / `get_component` / `get_theme_css` / `get_recipe`) plus MCP prompts (`ply_recipe`, `ply_theme`). This host cannot install into a repo — it returns `installCommand` (`npx ply-ui-cli add <name>`). Set it up with [ChatGPT developer mode](https://developers.openai.com/api/docs/guides/developer-mode) or as a [Gemini custom app](https://support.google.com/gemini/answer/17209137).
 
 Self-host the same process:
 
@@ -113,7 +113,7 @@ Self-host only if you need a private URL; put HTTPS in front of that process.
 
 ## Tools
 
-Aliases such as `sheet` → `drawer` and `gallery` → `slider` work on search, add, diff, and update. `carousel` is the horizontal scroller (`ply-horizontal-carousel`), not the gallery slider.
+Aliases such as `sheet` → `drawer` and `gallery` → `slider` work on `get_component`, `search_components`, `add_components`, `diff_components`, and `update_components`. `carousel` is the horizontal scroller (`ply-horizontal-carousel`), not the gallery slider.
 
 ### `list_components`
 
@@ -127,13 +127,37 @@ Aliases such as `sheet` → `drawer` and `gallery` → `slider` work on search, 
 { "name": "card", "includeSource": false }
 ```
 
-Metadata always. Free source only when `includeSource` is true. Pro source is never returned through MCP.
+Returns registry metadata **and** public API signatures (`importExample` + `apis` with selectors, inputs, models, outputs, methods, types, and defaults) for **both Free and Pro** items. Free implementation source is included only when `includeSource` is `true`. Pro implementation source is never returned through MCP.
 
 ### `search_components`
 
 ```json
 { "query": "dialog modal", "tier": "free", "limit": 10 }
 ```
+
+### `get_theme_css`
+
+```json
+{ "preset": "supabase", "radius": "0.75rem", "font": "inter", "density": "comfortable" }
+```
+
+Read-only (available on both hosted HTTP and local stdio). Generates Tailwind v4 `@theme` and `:root` `--ply-*` CSS tokens matching [Theme Studio](https://ply-ui.com/theme/) for curated presets (`blue`, `supabase`, `linear`, `tokyo-night`, `vercel`, `catppuccin`, `nord`, `violet`, `emerald`, `rose`, `orange`) or a custom `hue` (`0`–`360`).
+
+### `set_theme`
+
+```json
+{ "preset": "linear", "radius": "0.3rem", "cwd": "/path/to/your-app" }
+```
+
+Local stdio only. Idempotently writes or replaces the `/* ply-theme:start */ … /* ply-theme:end */` token block inside your project's Tailwind v4 entry stylesheet (`src/tailwind.css`).
+
+### `get_recipe`
+
+```json
+{ "recipe": "ops-data-table" }
+```
+
+Read-only. Returns curated multi-component Angular 22 + Tailwind v4 page blueprints (`ops-data-table`, `saas-settings`, `auth-login-signup`, `ai-chat-copilot`, `dashboard-shell`) with exact `npx ply-ui-cli add` commands, zoneless signal wiring, and Ply layout rules. Omit `recipe` (or pass `"list"`) to list all blueprints.
 
 ### `add_components`
 
@@ -175,6 +199,13 @@ Omit `names` (or pass `[]`) to diff every tracked component. Read-only.
 
 Runs `ply-ui-cli update --yes`. The result lists one row per file. `force` takes upstream on conflicts. `merge` applies a 3-way merge. `overwriteLocal` reverts files you edited that upstream did not change. `force` or `overwriteLocal` asks the host to confirm before replace.
 
+## Prompts
+
+| Prompt | Arguments | Description |
+|--------|-----------|-------------|
+| `ply_recipe` | `recipe` | Scaffold a complete zoneless Angular 22 + Tailwind v4 page from a curated blueprint |
+| `ply_theme` | `preset?`, `radius?` | Apply a curated Ply brand palette and radius to the project |
+
 ## Resources
 
 | URI | Description |
@@ -184,7 +215,7 @@ Runs `ply-ui-cli update --yes`. The result lists one row per file. `force` takes
 | `ply-ui://docs/catalog` | Live AI component catalog |
 | `ply-ui://docs/cursor-rules` | Cursor / Windsurf project rule |
 | `ply-ui://docs/snippets` | VS Code / Cursor usage snippets |
-| `ply-ui://component/{name}` | Per-component metadata (no Pro source) |
+| `ply-ui://component/{name}` | Per-component metadata + public API signatures (no Pro source) |
 
 <!-- answer-bank-faq:start -->
 ## FAQ

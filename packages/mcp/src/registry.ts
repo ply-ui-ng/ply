@@ -25,6 +25,43 @@ export const PRO_REGISTRY_URL =
   firstEnv('PLY_PRO_REGISTRY_URL', 'BASE_UI_PRO_REGISTRY_URL') ||
   'https://pro.ply-ui.com/registry';
 
+export const API_REFERENCE_URL =
+  firstEnv('PLY_API_REFERENCE_URL') || `${SITE_URL}/assets/api-reference.json`;
+
+export const apiMemberSchema = z.object({
+  kind: z.enum(['input', 'model', 'output', 'meta', 'method', 'property']),
+  name: z.string(),
+  type: z.string(),
+  default: z.string().nullable().optional().default(null),
+  description: z.string().optional().default(''),
+});
+
+export const apiEntrySchema = z.object({
+  className: z.string(),
+  selector: z.string(),
+  kind: z.string(),
+  description: z.string().optional().default(''),
+  members: z.array(apiMemberSchema).default([]),
+  file: z.string().optional().default(''),
+});
+
+export const apiItemDocSchema = z.object({
+  name: z.string(),
+  importExample: z.string().optional().default(''),
+  apis: z.array(apiEntrySchema).default([]),
+});
+
+export const apiReferenceFileSchema = z.object({
+  generatedAt: z.string().optional(),
+  pageToItem: z.record(z.string(), z.string()).optional().default({}),
+  items: z.record(z.string(), apiItemDocSchema).default({}),
+});
+
+export type ApiMember = z.infer<typeof apiMemberSchema>;
+export type ApiEntry = z.infer<typeof apiEntrySchema>;
+export type ApiItemDoc = z.infer<typeof apiItemDocSchema>;
+export type ApiReferenceFile = z.infer<typeof apiReferenceFileSchema>;
+
 const registryFileSchema = z.object({
   name: z.string(),
   content: z.string(),
@@ -121,6 +158,42 @@ export async function fetchFreeItem(name: string): Promise<RegistryItem> {
   }
   const data = await fetchJson(`${FREE_REGISTRY_URL}/styles/default/${name}.json`);
   return registryItemSchema.parse(data);
+}
+
+const API_REF_CACHE_TTL_MS = 5 * 60 * 1000;
+let apiReferenceCache: { data: ApiReferenceFile; expiresAt: number } | null = null;
+
+export function resetApiReferenceCache(): void {
+  apiReferenceCache = null;
+}
+
+/**
+ * Fetches the public API reference (inputs, models, outputs, methods, selectors,
+ * importExample) for both Free and Pro items. Never contains implementation source.
+ * Returns `null` if offline or unavailable so callers degrade gracefully.
+ */
+export async function fetchApiReference(): Promise<ApiReferenceFile | null> {
+  const now = Date.now();
+  if (apiReferenceCache && apiReferenceCache.expiresAt > now) {
+    return apiReferenceCache.data;
+  }
+  try {
+    const raw = await fetchJson(API_REFERENCE_URL);
+    const parsed = apiReferenceFileSchema.parse(raw);
+    apiReferenceCache = { data: parsed, expiresAt: now + API_REF_CACHE_TTL_MS };
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+export function resolveApiItemDoc(
+  ref: ApiReferenceFile | null | undefined,
+  name: string
+): ApiItemDoc | null {
+  if (!ref || !name) return null;
+  const mapped = ref.pageToItem[name] || ref.pageToItem[`${name}-page`];
+  return ref.items[name] || (mapped ? ref.items[mapped] : undefined) || null;
 }
 
 export async function fetchText(url: string): Promise<string> {

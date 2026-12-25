@@ -1,11 +1,14 @@
 import { McpServer, ResourceTemplate } from '@modelcontextprotocol/sdk/server/mcp.js';
 import {
   SITE_URL,
+  fetchApiReference,
   fetchFreeItem,
   fetchIndex,
   fetchText,
   isSafeItemName,
+  resolveApiItemDoc,
 } from './registry';
+import { canonicalComponentName } from './aliases';
 import { utf8ByteLength } from './utf8';
 
 export function registerResources(server: McpServer) {
@@ -110,19 +113,20 @@ export function registerResources(server: McpServer) {
       mimeType: 'application/json',
     },
     async (uri, vars) => {
-      const name = String(vars.name || '');
+      const rawName = String(vars.name || '');
+      const name = canonicalComponentName(rawName);
       if (!isSafeItemName(name)) {
         return {
           contents: [
             {
               uri: uri.href,
               mimeType: 'application/json',
-              text: JSON.stringify({ error: `Invalid name: ${name}` }),
+              text: JSON.stringify({ error: `Invalid name: ${rawName}` }),
             },
           ],
         };
       }
-      const index = await fetchIndex();
+      const [index, apiRef] = await Promise.all([fetchIndex(), fetchApiReference()]);
       const entry = index.find((i) => i.name === name);
       if (!entry) {
         return {
@@ -130,11 +134,13 @@ export function registerResources(server: McpServer) {
             {
               uri: uri.href,
               mimeType: 'application/json',
-              text: JSON.stringify({ error: `Unknown component: ${name}` }),
+              text: JSON.stringify({ error: `Unknown component: ${rawName}` }),
             },
           ],
         };
       }
+
+      const apiDoc = resolveApiItemDoc(apiRef, entry.name);
 
       if (entry.tier === 'pro') {
         return {
@@ -145,8 +151,10 @@ export function registerResources(server: McpServer) {
               text: JSON.stringify(
                 {
                   ...entry,
+                  importExample: apiDoc?.importExample || null,
+                  apis: apiDoc?.apis || [],
                   files: null,
-                  note: `Pro — metadata only. ${SITE_URL}/pricing`,
+                  note: `Pro — public API signatures only, no implementation source. ${SITE_URL}/pricing`,
                 },
                 null,
                 2
@@ -156,7 +164,7 @@ export function registerResources(server: McpServer) {
         };
       }
 
-      const item = await fetchFreeItem(name);
+      const item = await fetchFreeItem(entry.name);
       return {
         contents: [
           {
@@ -172,6 +180,8 @@ export function registerResources(server: McpServer) {
                 keywords: item.keywords,
                 dependencies: item.dependencies,
                 registryDependencies: item.registryDependencies,
+                importExample: apiDoc?.importExample || null,
+                apis: apiDoc?.apis || [],
                 files: item.files.map((f) => ({
                   path: f.name,
                   bytes: utf8ByteLength(f.content),
