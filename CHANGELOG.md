@@ -10,6 +10,7 @@ Also published at [https://ply-ui.com/changelog](https://ply-ui.com/changelog).
 
 ## December 2026
 
+- **Features** — add new components, CLI schematics, and UI blocks
 - **Features** — **mcp:** add public API schemas to get_component, theme tools, recipes & prompts
 - **Tests** — **cli:** include required fields in update mock index entry
 - **Bug Fixes** — **base:** harden lightbox URLs, dispose overlays, fix zoneless dropdown, icons & a11y
