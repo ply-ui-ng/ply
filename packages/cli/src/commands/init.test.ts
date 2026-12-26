@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import fs from 'fs';
 import path from 'path';
 import os from 'os';
-import { discoverProjectLayout, insertComponentSource, writeEditorKit } from './init';
+import { discoverProjectLayout, init, insertComponentSource, writeEditorKit } from './init';
 
 function tempDir(): string {
   return fs.mkdtempSync(path.join(os.tmpdir(), 'ply-ui-init-'));
@@ -98,5 +98,86 @@ describe('insertComponentSource', () => {
     const result = insertComponentSource(css, '/app/src/styles.css', '/app/src/app/components');
     expect(result.inserted).toBe(false);
     expect(result.content).toBe(css);
+  });
+});
+
+describe('monorepo --project and --dry-run', () => {
+  it('discovers layout for a named project in multi-app angular.json', () => {
+    const cwd = tempDir();
+    fs.mkdirSync(path.join(cwd, 'projects/portal/src'), { recursive: true });
+    fs.writeFileSync(path.join(cwd, 'projects/portal/src/tailwind.css'), '@import "tailwindcss";\n', 'utf8');
+    fs.writeFileSync(path.join(cwd, 'projects/portal/src/styles.scss'), 'body {}\n', 'utf8');
+    fs.writeFileSync(
+      path.join(cwd, 'angular.json'),
+      JSON.stringify({
+        projects: {
+          web: {
+            projectType: 'application',
+            sourceRoot: 'src',
+            architect: { build: { options: { styles: ['src/styles.scss'] } } },
+          },
+          portal: {
+            projectType: 'application',
+            root: 'projects/portal',
+            sourceRoot: 'projects/portal/src',
+            architect: {
+              build: {
+                options: {
+                  styles: ['projects/portal/src/tailwind.css', 'projects/portal/src/styles.scss'],
+                },
+              },
+            },
+          },
+        },
+      }),
+      'utf8',
+    );
+
+    expect(discoverProjectLayout(cwd, { project: 'portal' })).toEqual({
+      componentsAlias: 'projects/portal/src/app/components',
+      styles: 'projects/portal/src/styles.scss',
+      tailwind: 'projects/portal/src/tailwind.css',
+    });
+  });
+
+  it('discovers layout for an Nx project.json app without angular.json', () => {
+    const cwd = tempDir();
+    fs.mkdirSync(path.join(cwd, 'apps/admin/src'), { recursive: true });
+    fs.writeFileSync(path.join(cwd, 'apps/admin/src/tailwind.css'), '@import "tailwindcss";\n', 'utf8');
+    fs.writeFileSync(path.join(cwd, 'apps/admin/src/styles.scss'), 'body {}\n', 'utf8');
+    fs.writeFileSync(
+      path.join(cwd, 'apps/admin/project.json'),
+      JSON.stringify({
+        name: 'admin',
+        projectType: 'application',
+        sourceRoot: 'apps/admin/src',
+        targets: {
+          build: {
+            options: {
+              styles: ['apps/admin/src/styles.scss'],
+            },
+          },
+        },
+      }),
+      'utf8',
+    );
+
+    expect(discoverProjectLayout(cwd, { project: 'admin' })).toEqual({
+      componentsAlias: 'apps/admin/src/app/components',
+      styles: 'apps/admin/src/styles.scss',
+      tailwind: 'apps/admin/src/tailwind.css',
+    });
+  });
+
+  it('init --dry-run touches zero files on disk', async () => {
+    const cwd = tempDir();
+    fs.mkdirSync(path.join(cwd, 'src'), { recursive: true });
+    fs.writeFileSync(path.join(cwd, 'src/tailwind.css'), '@import "tailwindcss";\n', 'utf8');
+
+    await init({ cwd, yes: true, dryRun: true, theme: 'supabase' });
+    expect(fs.existsSync(path.join(cwd, 'ply-ui.json'))).toBe(false);
+    expect(fs.existsSync(path.join(cwd, 'ply-ui-lock.json'))).toBe(false);
+    expect(fs.existsSync(path.join(cwd, 'src/ply-ui.css'))).toBe(false);
+    expect(fs.readFileSync(path.join(cwd, 'src/tailwind.css'), 'utf8')).toBe('@import "tailwindcss";\n');
   });
 });

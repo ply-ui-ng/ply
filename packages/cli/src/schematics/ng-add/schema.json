@@ -1,0 +1,27 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema",
+  "$id": "PlyNgAddSchema",
+  "title": "Ply ng-add Options Schema",
+  "type": "object",
+  "properties": {
+    "project": {
+      "type": "string",
+      "description": "Name of the Angular project to initialize."
+    },
+    "theme": {
+      "type": "string",
+      "description": "Optional Ply theme preset slug (blue, violet, emerald, rose, orange, supabase, linear, tokyo-night, vercel, catppuccin, nord)."
+    },
+    "refreshEditorKit": {
+      "type": "boolean",
+      "default": false,
+      "description": "Replace existing Cursor rules, VS Code snippets, and AI design skill files."
+    },
+    "skipIcons": {
+      "type": "boolean",
+      "default": false,
+      "description": "Skip downloading icon sprites from ply-ui.com."
+    }
+  },
+  "additionalProperties": false
+}

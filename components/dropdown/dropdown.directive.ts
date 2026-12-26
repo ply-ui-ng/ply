@@ -47,6 +47,9 @@ import {
 @Directive({
   selector: '[ply-dropdown-menu-trigger]',
   host: {
+    'data-ply-dropdown-trigger': '',
+    '[attr.aria-expanded]': 'isDropdownOpen()',
+    '[attr.aria-haspopup]': "'menu'",
     '(click)': 'onTriggerClick($event)',
   },
 })

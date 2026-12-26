@@ -192,6 +192,38 @@ export interface ChatAttachment {
   detail?: string;
 }
 
+/** Model selector option for {@link ChatPromptComponent}. */
+export interface ChatModelOption {
+  id: string;
+  label: string;
+  badge?: string;
+}
+
+/** Slash-command suggestion for {@link ChatPromptComponent} (`/` trigger). */
+export interface ChatSlashCommand {
+  /** Command token without leading slash, e.g. `'fix'` or `'summarize'`. */
+  command: string;
+  label: string;
+  description?: string;
+}
+
+/** Lifecycle status for {@link ThoughtTraceComponent}. */
+export type ThoughtTraceStatus = 'streaming' | 'done';
+
+/** One reasoning step rendered inside {@link ThoughtTraceComponent}. */
+export interface ThoughtStep {
+  id: string;
+  title: string;
+  detail?: string;
+  status?: 'pending' | 'running' | 'done';
+}
+
+/** Lifecycle status for {@link ToolCallComponent}. */
+export type ToolCallStatus = 'pending' | 'running' | 'awaiting-approval' | 'success' | 'error';
+
+/** Display layout for {@link DiffViewerComponent}. */
+export type DiffViewerMode = 'unified' | 'split';
+
 export interface ChatMessage {
   id: string;
   role: ChatRole;
@@ -220,15 +252,31 @@ export interface TableColumn {
   key: string;
   label: string;
   sortable?: boolean;
-  /** Initial CSS width (`120px`, `20%`). Used as the start width when the table is resizable. */
+  /** Initial CSS width (`120px`, `20%`). Used as the start width when the table is resizable or pinned. */
   width?: string;
   /** Minimum CSS width while dragging a resize handle. Defaults to `80px`. */
   minWidth?: string;
   /** When the table is `resizable`, set `false` to lock this column. */
   resizable?: boolean;
-  /** When true, this column shows a filter field in the filter row. */
+  /** When true (default when table is `filterable`), this column shows a filter field in the filter row. */
   filterable?: boolean;
   align?: 'left' | 'center' | 'right';
+  /** Pin this column to the inline-start or inline-end edge during horizontal scrolling (`'start' | 'end'`). */
+  pinned?: 'start' | 'end';
+  /** Allow double-click or F2/Enter inline cell editing on this column. */
+  editable?: boolean;
+  /** When `columnToggle` is enabled, set `false` to keep this column locked visible in the Columns menu. */
+  hideable?: boolean;
+}
+
+/** Emitted when an inline cell edit is committed on {@link DataTableComponent}. */
+export interface DataTableCellEditEvent<T = Record<string, unknown>> {
+  row: T;
+  rowId: string | number | undefined;
+  rowIndex: number;
+  key: string;
+  oldValue: unknown;
+  newValue: unknown;
 }
 
 /** Page change from a data table paginator. */
@@ -298,7 +346,72 @@ export type ChartType =
   | 'area'
   | 'donut'
   | 'pie'
-  | 'sparkline';
+  | 'sparkline'
+  | 'heatmap';
+
+/** One named comparison series for multi-line / multi-area charts in {@link ChartComponent}. */
+export interface ChartSeries {
+  name: string;
+  color?: ChartColor;
+  data: ChartDataPoint[];
+}
+
+/** One matrix cell for `type="heatmap"` in {@link ChartComponent}. */
+export interface ChartHeatmapCell {
+  row: string;
+  col: string;
+  value: number;
+}
+
+/** Axis orientation for {@link SortableComponent}. */
+export type SortableOrientation = 'vertical' | 'horizontal';
+
+/** Supported field types in {@link FilterBarComponent}. */
+export type FilterFieldType = 'enum' | 'text' | 'number' | 'date';
+
+/** Comparison operator for {@link FilterToken}. */
+export type FilterOperator = 'is' | 'is_not' | 'is_any_of' | 'contains' | 'gt' | 'lt';
+
+/** Selectable option for an `'enum'` field in {@link FilterBarComponent}. */
+export interface FilterFieldOption {
+  value: string;
+  label: string;
+}
+
+/** Facet field definition passed to {@link FilterBarComponent}. */
+export interface FilterFieldDef {
+  key: string;
+  label: string;
+  type: FilterFieldType;
+  icon?: string;
+  placeholder?: string;
+  options?: FilterFieldOption[];
+}
+
+/** Active filter chip value emitted by {@link FilterBarComponent}. */
+export interface FilterToken {
+  id: string;
+  field: string;
+  operator: FilterOperator;
+  values: string[];
+}
+
+/** Pre-configured filter preset pill for {@link FilterBarComponent}. */
+export interface FilterSavedView {
+  id: string;
+  label: string;
+  filters: Omit<FilterToken, 'id'>[];
+}
+
+/** Single coachmark step in {@link TourComponent}. */
+export interface TourStep {
+  id: string;
+  title: string;
+  description: string;
+  /** CSS selector of the target DOM element to spotlight (optional; falls back to centered card). */
+  targetSelector?: string;
+  placement?: 'top' | 'bottom' | 'left' | 'right';
+}
 
 /** One slice of a stacked bar in {@link ChartDataPoint.segments}. */
 export interface ChartSegment {

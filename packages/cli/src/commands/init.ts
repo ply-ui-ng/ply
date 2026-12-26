@@ -19,13 +19,24 @@ import {
   configFilePath,
   sourceDirectiveCovers,
 } from '../paths';
+import {
+  ResolvedWorkspaceProject,
+  resolveProjectAssetsTarget,
+  resolveWorkspaceProject,
+} from '../workspace';
+import {
+  ThemeOptionsInput,
+  buildThemeStudioUrl,
+  resolveThemeOptions,
+  upsertThemeBlock,
+} from '../theme';
 
 /**
  * Global styles Ply components rely on. Written into the user's project
  * (no npm package required — components are copied in, so their global CSS
  * has to live in the project too).
  */
-const BASE_CSS = `/* Ply global styles — ${SITE_URL} */
+export const BASE_CSS = `/* Ply global styles — ${SITE_URL} */
 
 /* Overlay positioning for dialogs, dropdowns and tooltips (Angular CDK). */
 @import '@angular/cdk/overlay-prebuilt.css';
@@ -173,18 +184,7 @@ input[list]::-webkit-calendar-picker-indicator {
 }
 `;
 
-const ICON_SPRITES = ['icons.svg', 'icons-filled.svg'];
-
-function pickAngularProject(angularJson: any): { name: string; project: any } | null {
-  const projects = angularJson?.projects || {};
-  const names = Object.keys(projects);
-  if (!names.length) return null;
-  const appName =
-    names.find((n) => projects[n].projectType === 'application' && projects[n].architect?.build) ||
-    names.find((n) => projects[n].architect?.build) ||
-    names[0];
-  return { name: appName, project: projects[appName] };
-}
+export const ICON_SPRITES = ['icons.svg', 'icons-filled.svg'] as const;
 
 async function downloadSprite(name: string, targetDir: string): Promise<boolean> {
   const dest = path.join(targetDir, name);
@@ -221,38 +221,47 @@ function writeEditorFile(
 }
 
 export interface InitOptions {
+  cwd?: string;
   yes?: boolean;
   /** Replace the Cursor rule, snippets, and both design-skill copies. */
   refreshEditorKit?: boolean;
+  /** Target a specific Angular CLI or Nx project in a monorepo. */
+  project?: string;
+  /** Optional theme preset slug to apply into the Tailwind entry file during init. */
+  theme?: string;
+  themeOptions?: ThemeOptionsInput;
+  /** Preview planned writes without modifying disk. */
+  dryRun?: boolean;
+}
+
+export function getEditorKitEntries(): Array<{ relPath: string; content: string; docsPath: string }> {
+  const entries: Array<{ relPath: string; content: string; docsPath: string }> = [
+    { relPath: CURSOR_RULE_REL, content: CURSOR_RULE, docsPath: DOCS_CURSOR_RULE },
+    { relPath: SNIPPETS_REL, content: CODE_SNIPPETS, docsPath: DOCS_SNIPPETS },
+  ];
+  for (const dir of [DESIGN_SKILL_DIR, AGENTS_SKILL_DIR]) {
+    for (const [name, content] of Object.entries(DESIGN_SKILL_FILES)) {
+      entries.push({
+        relPath: `${dir}/${name}`,
+        content,
+        docsPath: `${DOCS_DESIGN_SKILL}/${name}`,
+      });
+    }
+  }
+  return entries;
 }
 
 /** Write the rule, snippets, and design skill. Existing files stay unless `refresh` is set. */
 export function writeEditorKit(cwd: string, options: { refresh?: boolean } = {}): void {
   const refresh = options.refresh === true;
-  writeEditorFile(
-    path.resolve(cwd, CURSOR_RULE_REL),
-    CURSOR_RULE,
-    CURSOR_RULE_REL,
-    DOCS_CURSOR_RULE,
-    refresh,
-  );
-  writeEditorFile(
-    path.resolve(cwd, SNIPPETS_REL),
-    CODE_SNIPPETS,
-    SNIPPETS_REL,
-    DOCS_SNIPPETS,
-    refresh,
-  );
-  for (const dir of [DESIGN_SKILL_DIR, AGENTS_SKILL_DIR]) {
-    for (const [name, content] of Object.entries(DESIGN_SKILL_FILES)) {
-      writeEditorFile(
-        path.resolve(cwd, dir, name),
-        content,
-        `${dir}/${name}`,
-        `${DOCS_DESIGN_SKILL}/${name}`,
-        refresh,
-      );
-    }
+  for (const entry of getEditorKitEntries()) {
+    writeEditorFile(
+      path.resolve(cwd, entry.relPath),
+      entry.content,
+      entry.relPath,
+      entry.docsPath,
+      refresh,
+    );
   }
 }
 
@@ -264,7 +273,7 @@ const INIT_DEFAULTS = {
 
 const STYLE_EXTENSIONS = new Set(['.css', '.scss', '.sass', '.less']);
 
-interface DiscoveredLayout {
+export interface DiscoveredLayout {
   componentsAlias: string;
   styles: string;
   tailwind: string;
@@ -274,9 +283,8 @@ function hasTailwindImport(content: string): boolean {
   return content.includes('@import "tailwindcss"') || content.includes("@import 'tailwindcss'");
 }
 
-function listedStyleFiles(angularJson: any): string[] {
-  const picked = pickAngularProject(angularJson);
-  const styles: any[] = picked?.project?.architect?.build?.options?.styles || [];
+function listedStyleFilesForProject(resolved: ResolvedWorkspaceProject | null): string[] {
+  const styles: any[] = resolved?.buildOptions?.styles || [];
   const files: string[] = [];
   for (const entry of styles) {
     if (typeof entry === 'string') files.push(entry);
@@ -291,28 +299,27 @@ function toPosix(filePath: string): string {
   return filePath.replace(/\\/g, '/');
 }
 
-/** Paths init should record when ply-ui.json is not already present. */
-export function discoverProjectLayout(cwd: string): DiscoveredLayout {
-  let componentsAlias = INIT_DEFAULTS.componentsAlias;
-  let listed: string[] = [];
+/** Paths init should record when ply-ui.json (or `--project <name>`) is initialized. */
+export function discoverProjectLayout(
+  cwd: string,
+  options: { project?: string } = {}
+): DiscoveredLayout {
+  const resolved = resolveWorkspaceProject(cwd, options.project);
+  const sourceRoot = resolved?.sourceRoot ? toPosix(resolved.sourceRoot).replace(/\/+$/, '') : 'src';
+  const componentsAlias = resolved ? `${sourceRoot}/app/components` : INIT_DEFAULTS.componentsAlias;
+  const defaultStyles = `${sourceRoot}/styles.scss`;
+  const defaultTailwind = `${sourceRoot}/tailwind.css`;
 
-  const angularPath = path.resolve(cwd, 'angular.json');
-  if (fs.existsSync(angularPath)) {
-    try {
-      const angularJson = JSON.parse(fs.readFileSync(angularPath, 'utf8'));
-      listed = listedStyleFiles(angularJson);
-      const sourceRoot = pickAngularProject(angularJson)?.project?.sourceRoot;
-      if (typeof sourceRoot === 'string' && sourceRoot.trim()) {
-        const root = toPosix(sourceRoot).replace(/\/+$/, '');
-        componentsAlias = `${root}/app/components`;
-      }
-    } catch {
-      // Keep the defaults when angular.json cannot be parsed.
-    }
-  }
-
+  const listed = listedStyleFilesForProject(resolved);
   const candidates = [...listed];
-  for (const extra of ['src/tailwind.css', 'src/styles.css', 'src/styles.scss']) {
+  for (const extra of [
+    `${sourceRoot}/tailwind.css`,
+    `${sourceRoot}/styles.css`,
+    `${sourceRoot}/styles.scss`,
+    'src/tailwind.css',
+    'src/styles.css',
+    'src/styles.scss',
+  ]) {
     if (!candidates.includes(extra)) candidates.push(extra);
   }
 
@@ -326,11 +333,15 @@ export function discoverProjectLayout(cwd: string): DiscoveredLayout {
     }
   }
 
-  const existingStyles = listed.find((rel) => fs.existsSync(path.resolve(cwd, rel)));
-  const styles = existingStyles ? toPosix(existingStyles) : tailwindFound || INIT_DEFAULTS.styles;
-  const tailwind = tailwindFound || (fs.existsSync(path.resolve(cwd, INIT_DEFAULTS.tailwind))
-    ? INIT_DEFAULTS.tailwind
-    : styles);
+  const existingNonTailwindStyle = tailwindFound
+    ? listed.find((rel) => toPosix(rel) !== tailwindFound && fs.existsSync(path.resolve(cwd, rel)))
+    : undefined;
+  const existingStyles =
+    existingNonTailwindStyle ?? listed.find((rel) => fs.existsSync(path.resolve(cwd, rel)));
+  const styles = existingStyles ? toPosix(existingStyles) : tailwindFound || defaultStyles;
+  const tailwind =
+    tailwindFound ||
+    (fs.existsSync(path.resolve(cwd, defaultTailwind)) ? defaultTailwind : styles);
 
   return { componentsAlias, styles, tailwind };
 }
@@ -339,7 +350,11 @@ export function discoverProjectLayout(cwd: string): DiscoveredLayout {
  * Append `@source` for the components directory when no existing directive covers it.
  * Returns the file contents unchanged when the alias is already scanned.
  */
-export function insertComponentSource(css: string, cssFile: string, componentsDir: string): { content: string; inserted: boolean } {
+export function insertComponentSource(
+  css: string,
+  cssFile: string,
+  componentsDir: string
+): { content: string; inserted: boolean } {
   const cssDir = path.dirname(cssFile);
   const matches = css.match(/@source\s+["']([^"']+)["']/g) || [];
   const covers = matches.some((match) => {
@@ -357,43 +372,87 @@ export function insertComponentSource(css: string, cssFile: string, componentsDi
 }
 
 export async function init(options: InitOptions = {}) {
-  const cwd = process.cwd();
-  const discovered = discoverProjectLayout(cwd);
+  const cwd = options.cwd || process.cwd();
+  const projectName = options.project?.trim() || undefined;
+
+  let discovered: DiscoveredLayout;
+  let wsProject: ResolvedWorkspaceProject | null = null;
+  try {
+    wsProject = resolveWorkspaceProject(cwd, projectName);
+    discovered = discoverProjectLayout(cwd, { project: projectName });
+  } catch (err: any) {
+    console.error(`✖ ${err.message}`);
+    process.exitCode = 1;
+    return;
+  }
+
+  const hasThemeRequest =
+    Boolean(options.theme) ||
+    Boolean(options.themeOptions?.preset) ||
+    (options.themeOptions?.hue !== undefined &&
+      options.themeOptions?.hue !== null &&
+      options.themeOptions?.hue !== '');
+
+  let resolvedTheme = null;
+  if (hasThemeRequest) {
+    try {
+      resolvedTheme = resolveThemeOptions({
+        ...options.themeOptions,
+        preset: options.theme ?? options.themeOptions?.preset,
+      });
+    } catch (err: any) {
+      console.error(`✖ ${err.message}`);
+      process.exitCode = 1;
+      return;
+    }
+  }
+
   const existingConfigPath = configFilePath(cwd);
+  let existingConfigObj: any = null;
+  if (existingConfigPath) {
+    try {
+      existingConfigObj = JSON.parse(fs.readFileSync(existingConfigPath, 'utf8'));
+    } catch {
+      existingConfigObj = null;
+    }
+  }
+
   let response: DiscoveredLayout;
   let writeConfig = true;
+  let updateExistingProjectEntry = false;
 
-  if (existingConfigPath) {
-    writeConfig = false;
-    const existing = JSON.parse(fs.readFileSync(existingConfigPath, 'utf8'));
-    response = {
-      componentsAlias: existing?.aliases?.components || discovered.componentsAlias,
-      styles: existing?.tailwind?.css || discovered.styles,
-      tailwind: existing?.tailwind?.config || discovered.tailwind,
-    };
-  } else if (options.yes) {
+  if (existingConfigPath && existingConfigObj) {
+    if (projectName) {
+      const existingProj = existingConfigObj?.projects?.[projectName];
+      if (existingProj) {
+        writeConfig = false;
+        response = {
+          componentsAlias: existingProj?.aliases?.components || discovered.componentsAlias,
+          styles: existingProj?.tailwind?.css || discovered.styles,
+          tailwind: existingProj?.tailwind?.config || discovered.tailwind,
+        };
+      } else {
+        // Add `projects[projectName]` to existing ply-ui.json while keeping root defaults intact.
+        writeConfig = true;
+        updateExistingProjectEntry = true;
+        if (options.yes || options.dryRun) {
+          response = discovered;
+        } else {
+          response = await promptForLayout(discovered, projectName);
+        }
+      }
+    } else {
+      writeConfig = false;
+      response = {
+        componentsAlias: existingConfigObj?.aliases?.components || discovered.componentsAlias,
+        styles: existingConfigObj?.tailwind?.css || discovered.styles,
+        tailwind: existingConfigObj?.tailwind?.config || discovered.tailwind,
+      };
+    }
+  } else if (options.yes || options.dryRun) {
     response = discovered;
   } else {
-    response = await prompts([
-        {
-          type: 'text',
-          name: 'componentsAlias',
-          message: 'Configure the import alias for components:',
-          initial: discovered.componentsAlias,
-        },
-        {
-          type: 'text',
-          name: 'styles',
-          message: 'Where is your global CSS file?',
-          initial: discovered.styles,
-        },
-        {
-          type: 'text',
-          name: 'tailwind',
-          message: 'Path to your Tailwind CSS entry file:',
-          initial: discovered.tailwind,
-        }
-      ]);
+    response = await promptForLayout(discovered, projectName);
   }
 
   if (!response.componentsAlias) {
@@ -401,48 +460,124 @@ export async function init(options: InitOptions = {}) {
     return;
   }
 
-  const spinner = ora(writeConfig ? `Writing ${CONFIG_FILE}...` : `Keeping ${path.basename(existingConfigPath!)}...`).start();
   const configPath = existingConfigPath || path.resolve(cwd, CONFIG_FILE);
+  const styleExt = path.extname(response.styles).replace('.', '');
+  const projectConfigBlock = {
+    tailwind: {
+      config: response.tailwind,
+      css: response.styles,
+      baseColor: 'slate',
+      cssVariables: true,
+    },
+    aliases: {
+      components: response.componentsAlias,
+    },
+  };
 
+  let nextConfigObj: any = null;
   if (writeConfig) {
-    const styleExt = path.extname(response.styles).replace('.', '');
-    const config = {
-      $schema: 'https://ply-ui.com/schema.json',
-      style: styleExt === 'css' || styleExt === 'scss' ? styleExt : 'scss',
-      tailwind: {
-        config: response.tailwind,
-        css: response.styles,
-        baseColor: 'slate',
-        cssVariables: true,
-      },
-      aliases: {
-        components: response.componentsAlias,
-      },
-    };
-    fs.writeFileSync(configPath, JSON.stringify(config, null, 2), 'utf8');
+    if (updateExistingProjectEntry && existingConfigObj) {
+      nextConfigObj = {
+        ...existingConfigObj,
+        projects: {
+          ...(existingConfigObj.projects || {}),
+          [projectName!]: projectConfigBlock,
+        },
+      };
+    } else {
+      nextConfigObj = {
+        $schema: 'https://ply-ui.com/schema.json',
+        style: styleExt === 'css' || styleExt === 'scss' ? styleExt : 'scss',
+        ...projectConfigBlock,
+        ...(projectName ? { projects: { [projectName]: projectConfigBlock } } : {}),
+      };
+    }
   }
 
-  // ─── Lockfile ─────────────────────────────────────────────────
-  // Tracks per-file content hashes for installed components so `diff`/
-  // `update` can later tell "you edited this" apart from "upstream changed
-  // this". Never overwrite an existing one — re-running init on an
-  // already-set-up project shouldn't lose installed-component history.
-  const lockPath = path.resolve(process.cwd(), LOCKFILE_NAME);
-  if (!fs.existsSync(lockPath)) {
-    writeLockFile(readLockFile());
-  }
-
-  // ─── Global styles ────────────────────────────────────────────
-  // Write ply-ui.css next to the user's global stylesheet and import it.
-  // An existing ply-ui.css (Theme Studio export or hand edit) is left alone.
-  spinner.text = fs.existsSync(path.resolve(path.dirname(path.resolve(cwd, response.styles)), CSS_FILE))
-    ? `Keeping ${CSS_FILE}...`
-    : 'Writing global styles...';
   const stylesPath = path.resolve(cwd, response.styles);
   const stylesDir = path.dirname(stylesPath);
   const cssPath = path.join(stylesDir, CSS_FILE);
   const importLine = `@import './${CSS_FILE}';`;
   const legacyImport = `@import './${LEGACY_CSS_FILE}';`;
+  const tailwindPath = path.resolve(cwd, response.tailwind);
+  const lockPath = path.resolve(cwd, LOCKFILE_NAME);
+  const assetsInfo = resolveProjectAssetsTarget(cwd, wsProject, ICON_SPRITES);
+
+  if (options.dryRun) {
+    const rel = (p: string) => path.relative(cwd, p).replace(/\\/g, '/');
+    if (writeConfig) {
+      console.log(`[dry-run] ${existingConfigPath ? 'UPDATE' : 'CREATE'} ${rel(configPath)}`);
+    } else {
+      console.log(`[dry-run] KEEP ${rel(configPath)}`);
+    }
+    if (!fs.existsSync(lockPath)) {
+      console.log(`[dry-run] CREATE ${rel(lockPath)}`);
+    }
+    if (!fs.existsSync(cssPath)) {
+      console.log(`[dry-run] CREATE ${rel(cssPath)}`);
+    }
+    if (!fs.existsSync(stylesPath)) {
+      console.log(`[dry-run] CREATE ${rel(stylesPath)} (with ${importLine})`);
+    } else {
+      const stylesContent = fs.readFileSync(stylesPath, 'utf8');
+      if (!stylesContent.includes(importLine)) {
+        console.log(`[dry-run] UPDATE ${rel(stylesPath)} (add ${importLine})`);
+      }
+    }
+    if (fs.existsSync(tailwindPath)) {
+      const currentTw = fs.readFileSync(tailwindPath, 'utf8');
+      const withSource = insertComponentSource(
+        currentTw,
+        tailwindPath,
+        path.resolve(cwd, response.componentsAlias)
+      );
+      if (withSource.inserted || resolvedTheme) {
+        const suffix = [
+          withSource.inserted ? '@source' : null,
+          resolvedTheme ? `theme: ${resolvedTheme.hue != null ? `hue ${resolvedTheme.hue}` : resolvedTheme.preset.slug}` : null,
+        ]
+          .filter(Boolean)
+          .join(' + ');
+        console.log(`[dry-run] UPDATE ${rel(tailwindPath)} (${suffix})`);
+      }
+    } else if (resolvedTheme) {
+      console.log(`[dry-run] CREATE ${rel(tailwindPath)} (theme: ${resolvedTheme.preset.slug})`);
+    }
+    if (assetsInfo.updatedAngularJson && wsProject?.angularJsonPath) {
+      console.log(`[dry-run] UPDATE ${rel(wsProject.angularJsonPath)} (icon sprite assets)`);
+    }
+    for (const sprite of ICON_SPRITES) {
+      const spriteDest = path.join(assetsInfo.assetsDir, sprite);
+      if (!fs.existsSync(spriteDest)) {
+        console.log(`[dry-run] DOWNLOAD ${rel(spriteDest)}`);
+      }
+    }
+    for (const entry of getEditorKitEntries()) {
+      const abs = path.resolve(cwd, entry.relPath);
+      if (!fs.existsSync(abs) || options.refreshEditorKit) {
+        console.log(`[dry-run] ${fs.existsSync(abs) ? 'UPDATE' : 'CREATE'} ${entry.relPath}`);
+      }
+    }
+    return;
+  }
+
+  const spinner = ora(
+    writeConfig
+      ? `Writing ${path.basename(configPath)}...`
+      : `Keeping ${path.basename(existingConfigPath!)}...`
+  ).start();
+
+  if (writeConfig && nextConfigObj) {
+    fs.writeFileSync(configPath, JSON.stringify(nextConfigObj, null, 2), 'utf8');
+  }
+
+  // ─── Lockfile ─────────────────────────────────────────────────
+  if (!fs.existsSync(lockPath)) {
+    writeLockFile(readLockFile(undefined, cwd), undefined, cwd);
+  }
+
+  // ─── Global styles ────────────────────────────────────────────
+  spinner.text = fs.existsSync(cssPath) ? `Keeping ${CSS_FILE}...` : 'Writing global styles...';
   try {
     fs.mkdirSync(stylesDir, { recursive: true });
     if (!fs.existsSync(cssPath)) {
@@ -458,77 +593,111 @@ export async function init(options: InitOptions = {}) {
       }
     } else {
       fs.writeFileSync(stylesPath, `${importLine}\n`, 'utf8');
-      console.warn(`\n⚠ ${response.styles} did not exist — created it. Make sure it is listed in the "styles" array of angular.json.`);
+      console.warn(
+        `\n⚠ ${response.styles} did not exist — created it. Make sure it is listed in the "styles" array of angular.json / project.json.`
+      );
     }
   } catch (error: any) {
-    console.warn(`\n⚠ Could not update global styles (${error.message}). Add "${importLine}" to ${response.styles} manually and create ${CSS_FILE} next to it.`);
+    console.warn(
+      `\n⚠ Could not update global styles (${error.message}). Add "${importLine}" to ${response.styles} manually and create ${CSS_FILE} next to it.`
+    );
   }
 
-  const tailwindPath = path.resolve(cwd, response.tailwind);
   if (fs.existsSync(tailwindPath)) {
-    const current = fs.readFileSync(tailwindPath, 'utf8');
-    const next = insertComponentSource(current, tailwindPath, path.resolve(cwd, response.componentsAlias));
-    if (next.inserted) fs.writeFileSync(tailwindPath, next.content, 'utf8');
+    let current = fs.readFileSync(tailwindPath, 'utf8');
+    const next = insertComponentSource(
+      current,
+      tailwindPath,
+      path.resolve(cwd, response.componentsAlias)
+    );
+    let modified = next.inserted;
+    current = next.content;
+    if (resolvedTheme) {
+      current = upsertThemeBlock(current, resolvedTheme).content;
+      modified = true;
+    }
+    if (modified) {
+      fs.writeFileSync(tailwindPath, current, 'utf8');
+    }
+  } else if (resolvedTheme) {
+    fs.mkdirSync(path.dirname(tailwindPath), { recursive: true });
+    let created = upsertThemeBlock('', resolvedTheme).content;
+    created = insertComponentSource(
+      created,
+      tailwindPath,
+      path.resolve(cwd, response.componentsAlias)
+    ).content;
+    fs.writeFileSync(tailwindPath, created, 'utf8');
   } else {
-    console.warn(`\n⚠ ${response.tailwind} was not found, so @source was not inserted. Create that Tailwind entry and re-run init.`);
+    console.warn(
+      `\n⚠ ${response.tailwind} was not found, so @source was not inserted. Create that Tailwind entry and re-run init.`
+    );
   }
 
   // ─── Icon sprites ─────────────────────────────────────────────
-  // The icon component loads /assets/icons.svg and /assets/icons-filled.svg
-  // at runtime, so the sprites are downloaded into the project's assets.
   spinner.text = 'Setting up icon sprites...';
-  let assetsDir = path.resolve(process.cwd(), 'src/assets');
   try {
-    const angularJsonPath = path.resolve(process.cwd(), 'angular.json');
-    if (fs.existsSync(angularJsonPath)) {
-      const angularJson = JSON.parse(fs.readFileSync(angularJsonPath, 'utf8'));
-      const picked = pickAngularProject(angularJson);
-      const buildOptions = picked?.project?.architect?.build?.options;
-      if (buildOptions) {
-        const assets: any[] = buildOptions.assets || [];
-        const hasSrcAssets = assets.some(
-          (a) => a === 'src/assets' || (typeof a === 'object' && a?.input === 'src/assets')
-        );
-        const publicEntry = assets.find(
-          (a) => a === 'public' || (typeof a === 'object' && a?.input === 'public')
-        );
-        if (hasSrcAssets) {
-          assetsDir = path.resolve(process.cwd(), 'src/assets');
-        } else if (publicEntry) {
-          // Default Angular 18+ layout: everything in public/ is served from /.
-          assetsDir = path.resolve(process.cwd(), 'public/assets');
-        } else {
-          assetsDir = path.resolve(process.cwd(), 'src/assets');
-          for (const sprite of ICON_SPRITES) {
-            const exists = assets.some(
-              (a) => typeof a === 'object' && a?.glob === sprite && a?.input === 'src/assets'
-            );
-            if (!exists) {
-              assets.push({ glob: sprite, input: 'src/assets', output: '/assets' });
-            }
-          }
-          buildOptions.assets = assets;
-          fs.writeFileSync(angularJsonPath, JSON.stringify(angularJson, null, 2), 'utf8');
-        }
-      } else {
-        console.warn(`\n⚠ Could not find build options in angular.json — serve the icon sprites at /assets/icons.svg and /assets/icons-filled.svg yourself.`);
-      }
-    } else {
-      console.warn('\n⚠ No angular.json found — is this an Angular workspace? Continuing anyway.');
+    if (!wsProject) {
+      console.warn('\n⚠ No angular.json or Nx project.json found — continuing with default src/assets.');
+    } else if (!wsProject.buildOptions) {
+      console.warn(
+        `\n⚠ Could not find build options for "${wsProject.name}" — serve the icon sprites at /assets/icons.svg and /assets/icons-filled.svg yourself.`
+      );
+    } else if (assetsInfo.updatedAngularJson && wsProject.angularJsonPath) {
+      fs.writeFileSync(
+        wsProject.angularJsonPath,
+        JSON.stringify(assetsInfo.updatedAngularJson, null, 2),
+        'utf8'
+      );
     }
   } catch (error: any) {
-    console.warn(`\n⚠ Could not update angular.json (${error.message}). Make sure the icon sprites are served at /assets/icons.svg and /assets/icons-filled.svg.`);
+    console.warn(
+      `\n⚠ Could not update workspace assets config (${error.message}). Make sure the icon sprites are served at /assets/icons.svg and /assets/icons-filled.svg.`
+    );
   }
 
   spinner.text = 'Downloading icon sprites...';
   for (const sprite of ICON_SPRITES) {
-    await downloadSprite(sprite, assetsDir);
+    await downloadSprite(sprite, assetsInfo.assetsDir);
   }
 
   spinner.text = options.refreshEditorKit
     ? 'Refreshing editor rules, snippets, and the UI design skill...'
     : 'Writing editor rules, snippets, and the UI design skill...';
-  writeEditorKit(process.cwd(), { refresh: options.refreshEditorKit });
+  writeEditorKit(cwd, { refresh: options.refreshEditorKit });
 
-  spinner.succeed(`Project initialized! Add your first component with "${CLI_NPX} add button".`);
+  const projectFlag = projectName ? ` --project ${projectName}` : '';
+  spinner.succeed(
+    `Project initialized! Add your first component with "${CLI_NPX} add button${projectFlag}".`
+  );
+  if (resolvedTheme) {
+    console.log(`  Applied theme "${resolvedTheme.preset.slug}" → ${buildThemeStudioUrl(resolvedTheme)}`);
+  }
+}
+
+async function promptForLayout(
+  discovered: DiscoveredLayout,
+  projectName?: string
+): Promise<DiscoveredLayout> {
+  const suffix = projectName ? ` (${projectName})` : '';
+  return prompts([
+    {
+      type: 'text',
+      name: 'componentsAlias',
+      message: `Configure the import alias for components${suffix}:`,
+      initial: discovered.componentsAlias,
+    },
+    {
+      type: 'text',
+      name: 'styles',
+      message: `Where is your global CSS file${suffix}?`,
+      initial: discovered.styles,
+    },
+    {
+      type: 'text',
+      name: 'tailwind',
+      message: `Path to your Tailwind CSS entry file${suffix}:`,
+      initial: discovered.tailwind,
+    },
+  ]);
 }

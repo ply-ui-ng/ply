@@ -19,12 +19,16 @@ import { writeSnapshot } from '../snapshot';
 import { mergeThreeWay } from '../merge';
 
 export interface UpdateOptions {
+  cwd?: string;
+  project?: string;
   yes?: boolean;
   force?: boolean;
   /** Revert files that were edited locally while upstream stayed the same. */
   overwriteLocal?: boolean;
   /** On conflict, apply a 3-way merge using the installed snapshot as ancestor. */
   merge?: boolean;
+  /** Preview planned updates without writing files or modifying ply-ui-lock.json. */
+  dryRun?: boolean;
 }
 
 type ConflictChoice = 'keep' | 'upstream' | 'save-aside' | 'merge';
@@ -53,14 +57,15 @@ async function resolveConflict(name: string, file: FileDiff): Promise<ConflictCh
 }
 
 export async function update(components: string[], options: UpdateOptions = {}) {
-  const config = readConfig();
+  const cwd = options.cwd || process.cwd();
+  const config = readConfig({ cwd, project: options.project });
   if (!config) {
     process.exitCode = 1;
     return;
   }
-  const componentsRoot = path.resolve(process.cwd(), config.aliases.components);
+  const componentsRoot = path.resolve(cwd, config.aliases.components);
 
-  const lock = readLockFile();
+  const lock = readLockFile(config.projectScope, cwd);
   const tracked = Object.keys(lock.components).sort();
   if (!tracked.length) {
     console.log('No components are tracked yet. Components installed with "add" (after this version of the CLI) are tracked automatically.');
@@ -86,10 +91,11 @@ export async function update(components: string[], options: UpdateOptions = {}) 
     return;
   }
   const diffs: ComponentDiff[] = await mapWithConcurrency(targets, DEFAULT_DIFF_CONCURRENCY, (name) =>
-    computeComponentDiff(name, componentsRoot, lock, index)
+    computeComponentDiff(name, componentsRoot, lock, index, config.projectScope)
   );
   spinner.stop();
 
+  const prefix = options.dryRun ? '[dry-run] ' : '  ';
   let updated = 0;
   let added = 0;
   let keptLocal = 0;
@@ -115,11 +121,7 @@ export async function update(components: string[], options: UpdateOptions = {}) 
       const localPath = path.join(componentsRoot, result.name, file.path);
 
       if (file.status === 'unchanged') {
-        // Untracked file whose local content already matched upstream the
-        // first time we saw it (e.g. added upstream after install, but your
-        // copy happened to already match). Nothing to write, but start
-        // tracking it now so future runs don't recompute this from scratch.
-        if (file.localContent !== undefined && !(file.path in lock.components[result.name].files)) {
+        if (!options.dryRun && file.localContent !== undefined && !(file.path in lock.components[result.name].files)) {
           lock.components[result.name].files[file.path] = hashContent(file.localContent);
           lockChanged = true;
         }
@@ -132,13 +134,15 @@ export async function update(components: string[], options: UpdateOptions = {}) 
             console.warn(`⚠ Skipping unsafe file path from registry: ${result.name}/${file.path}`);
             continue;
           }
-          fs.mkdirSync(path.dirname(localPath), { recursive: true });
-          fs.writeFileSync(localPath, file.upstreamContent ?? '', 'utf8');
-          lock.components[result.name].files[file.path] = hashContent(file.upstreamContent ?? '');
-          writeSnapshot(result.name, file.path, file.upstreamContent ?? '');
-          lockChanged = true;
+          if (!options.dryRun) {
+            fs.mkdirSync(path.dirname(localPath), { recursive: true });
+            fs.writeFileSync(localPath, file.upstreamContent ?? '', 'utf8');
+            lock.components[result.name].files[file.path] = hashContent(file.upstreamContent ?? '');
+            writeSnapshot(result.name, file.path, file.upstreamContent ?? '', config.projectScope);
+            lockChanged = true;
+          }
           overwrittenLocal++;
-          console.log(`  ↓ ${result.name}/${file.path}  (reverted local edits; upstream unchanged)`);
+          console.log(`${prefix}↓ ${result.name}/${file.path}  (reverted local edits; upstream unchanged)`);
         } else {
           keptLocal++;
         }
@@ -146,7 +150,6 @@ export async function update(components: string[], options: UpdateOptions = {}) 
       }
 
       if (file.status === 'removed-upstream' || file.status === 'missing-locally') {
-        // Nothing safe to apply automatically; these are informational only.
         continue;
       }
 
@@ -156,15 +159,17 @@ export async function update(components: string[], options: UpdateOptions = {}) 
       }
 
       if (file.status === 'upstream-changed' || file.status === 'new-upstream') {
-        fs.mkdirSync(path.dirname(localPath), { recursive: true });
-        fs.writeFileSync(localPath, file.upstreamContent ?? '', 'utf8');
-        lock.components[result.name].files[file.path] = hashContent(file.upstreamContent ?? '');
-        writeSnapshot(result.name, file.path, file.upstreamContent ?? '');
-        lockChanged = true;
+        if (!options.dryRun) {
+          fs.mkdirSync(path.dirname(localPath), { recursive: true });
+          fs.writeFileSync(localPath, file.upstreamContent ?? '', 'utf8');
+          lock.components[result.name].files[file.path] = hashContent(file.upstreamContent ?? '');
+          writeSnapshot(result.name, file.path, file.upstreamContent ?? '', config.projectScope);
+          lockChanged = true;
+        }
         appliedComponents.add(result.name);
         if (file.status === 'new-upstream') added++;
         else updated++;
-        console.log(`  ${file.status === 'new-upstream' ? '+' : '↑'} ${result.name}/${file.path}`);
+        console.log(`${prefix}${file.status === 'new-upstream' ? '+' : '↑'} ${result.name}/${file.path}`);
         continue;
       }
 
@@ -174,7 +179,7 @@ export async function update(components: string[], options: UpdateOptions = {}) 
           choice = 'upstream';
         } else if (options.merge) {
           choice = 'merge';
-        } else if (options.yes) {
+        } else if (options.yes || options.dryRun) {
           choice = 'keep';
         } else {
           choice = await resolveConflict(result.name, file);
@@ -185,7 +190,7 @@ export async function update(components: string[], options: UpdateOptions = {}) 
           if (ancestor === undefined) {
             conflictsSkipped++;
             console.log(
-              `  = ${result.name}/${file.path}  (no install snapshot — cannot 3-way merge; re-add the component to start tracking ancestors)`
+              `${prefix}= ${result.name}/${file.path}  (no install snapshot — cannot 3-way merge; re-add the component to start tracking ancestors)`
             );
           } else {
             const merged = mergeThreeWay({
@@ -193,43 +198,49 @@ export async function update(components: string[], options: UpdateOptions = {}) 
               local: file.localContent ?? '',
               upstream: file.upstreamContent ?? '',
             });
-            fs.writeFileSync(localPath, merged.text, 'utf8');
-            lock.components[result.name].files[file.path] = hashContent(merged.text);
-            writeSnapshot(result.name, file.path, merged.text);
-            lockChanged = true;
+            if (!options.dryRun) {
+              fs.writeFileSync(localPath, merged.text, 'utf8');
+              lock.components[result.name].files[file.path] = hashContent(merged.text);
+              writeSnapshot(result.name, file.path, merged.text, config.projectScope);
+              lockChanged = true;
+            }
             appliedComponents.add(result.name);
             if (merged.clean) {
               conflictsMerged++;
-              console.log(`  ⋈ ${result.name}/${file.path}  (3-way merge, clean)`);
+              console.log(`${prefix}⋈ ${result.name}/${file.path}  (3-way merge, clean)`);
             } else {
               conflictsMergeDirty++;
               console.log(
-                `  ⚠ ${result.name}/${file.path}  (3-way merge left conflict markers — edit the file)`
+                `${prefix}⚠ ${result.name}/${file.path}  (3-way merge left conflict markers — edit the file)`
               );
             }
           }
         } else if (choice === 'upstream') {
-          fs.writeFileSync(localPath, file.upstreamContent ?? '', 'utf8');
-          lock.components[result.name].files[file.path] = hashContent(file.upstreamContent ?? '');
-          writeSnapshot(result.name, file.path, file.upstreamContent ?? '');
-          lockChanged = true;
+          if (!options.dryRun) {
+            fs.writeFileSync(localPath, file.upstreamContent ?? '', 'utf8');
+            lock.components[result.name].files[file.path] = hashContent(file.upstreamContent ?? '');
+            writeSnapshot(result.name, file.path, file.upstreamContent ?? '', config.projectScope);
+            lockChanged = true;
+          }
           appliedComponents.add(result.name);
           conflictsToUpstream++;
-          console.log(`  ↑ ${result.name}/${file.path}  (took upstream, your edits were overwritten)`);
+          console.log(`${prefix}↑ ${result.name}/${file.path}  (took upstream, your edits were overwritten)`);
         } else if (choice === 'save-aside') {
-          fs.writeFileSync(`${localPath}.upstream`, file.upstreamContent ?? '', 'utf8');
+          if (!options.dryRun) {
+            fs.writeFileSync(`${localPath}.upstream`, file.upstreamContent ?? '', 'utf8');
+          }
           conflictsSavedAside++;
-          console.log(`  ⇄ ${result.name}/${file.path}.upstream  (merge by hand — your file was left untouched)`);
+          console.log(`${prefix}⇄ ${result.name}/${file.path}.upstream  (merge by hand — your file was left untouched)`);
         } else {
           conflictsSkipped++;
-          console.log(`  = ${result.name}/${file.path}  (kept your version)`);
+          console.log(`${prefix}= ${result.name}/${file.path}  (kept your version)`);
         }
       }
     }
   }
 
-  if (lockChanged) {
-    writeLockFile(lock);
+  if (!options.dryRun && lockChanged) {
+    writeLockFile(lock, config.projectScope, cwd);
   }
 
   // Install any newly added registryDependencies required by updated components.
@@ -243,17 +254,24 @@ export async function update(components: string[], options: UpdateOptions = {}) 
     }
     if (missingDeps.size) {
       const depsList = [...missingDeps].sort();
-      console.log(`\nInstalling newly required component${depsList.length === 1 ? '' : 's'}: ${depsList.join(', ')}`);
-      await add(depsList, { yes: true });
+      if (options.dryRun) {
+        console.log(`\n[dry-run] Would also install newly required component${depsList.length === 1 ? '' : 's'}: ${depsList.join(', ')}`);
+      } else {
+        console.log(`\nInstalling newly required component${depsList.length === 1 ? '' : 's'}: ${depsList.join(', ')}`);
+        await add(depsList, { yes: true, cwd: options.cwd, project: options.project });
+      }
     }
   }
 
   console.log('');
-  if (updated) console.log(`✔ ${updated} file${updated === 1 ? '' : 's'} updated from upstream.`);
-  if (added) console.log(`✔ ${added} new file${added === 1 ? '' : 's'} added.`);
+  if (options.dryRun) {
+    console.log('[dry-run] No files were modified.');
+  }
+  if (updated) console.log(`✔ ${updated} file${updated === 1 ? '' : 's'} ${options.dryRun ? 'would be ' : ''}updated from upstream.`);
+  if (added) console.log(`✔ ${added} new file${added === 1 ? '' : 's'} ${options.dryRun ? 'would be ' : ''}added.`);
   if (overwrittenLocal) {
     console.log(
-      `✔ ${overwrittenLocal} local edit${overwrittenLocal === 1 ? '' : 's'} overwritten (--overwrite-local).`
+      `✔ ${overwrittenLocal} local edit${overwrittenLocal === 1 ? '' : 's'} ${options.dryRun ? 'would be ' : ''}overwritten (--overwrite-local).`
     );
   }
   if (keptLocal) {
@@ -261,18 +279,18 @@ export async function update(components: string[], options: UpdateOptions = {}) 
       `— ${keptLocal} local edit${keptLocal === 1 ? '' : 's'} kept (upstream unchanged). Re-run with --overwrite-local to discard them.`
     );
   }
-  if (conflictsMerged) console.log(`⋈ ${conflictsMerged} conflict${conflictsMerged === 1 ? '' : 's'} resolved with a 3-way merge.`);
+  if (conflictsMerged) console.log(`⋈ ${conflictsMerged} conflict${conflictsMerged === 1 ? '' : 's'} ${options.dryRun ? 'would be ' : ''}resolved with a 3-way merge.`);
   if (conflictsMergeDirty) {
     console.log(
       `⚠ ${conflictsMergeDirty} conflict${conflictsMergeDirty === 1 ? '' : 's'} merged with leftover markers — edit those files.`
     );
-    process.exitCode = 1;
+    if (!options.dryRun) process.exitCode = 1;
   }
-  if (conflictsToUpstream) console.log(`↑ ${conflictsToUpstream} conflict${conflictsToUpstream === 1 ? '' : 's'} resolved by taking upstream.`);
-  if (conflictsSavedAside) console.log(`⇄ ${conflictsSavedAside} conflict${conflictsSavedAside === 1 ? '' : 's'} saved as .upstream for manual merge.`);
+  if (conflictsToUpstream) console.log(`↑ ${conflictsToUpstream} conflict${conflictsToUpstream === 1 ? '' : 's'} ${options.dryRun ? 'would be ' : ''}resolved by taking upstream.`);
+  if (conflictsSavedAside) console.log(`⇄ ${conflictsSavedAside} conflict${conflictsSavedAside === 1 ? '' : 's'} ${options.dryRun ? 'would be ' : ''}saved as .upstream for manual merge.`);
   if (conflictsSkipped) {
     console.log(`= ${conflictsSkipped} conflict${conflictsSkipped === 1 ? '' : 's'} skipped (kept local). Re-run without --yes, or with --force, to resolve.`);
-    process.exitCode = 1;
+    if (!options.dryRun) process.exitCode = 1;
   }
   if (!updated && !added && !overwrittenLocal && !conflictsToUpstream && !conflictsSavedAside && !conflictsSkipped && !conflictsMerged && !conflictsMergeDirty) {
     console.log('Everything is up to date.');

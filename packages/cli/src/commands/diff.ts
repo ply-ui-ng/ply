@@ -14,15 +14,21 @@ import {
 } from '../sync';
 import { CLI_NPX } from '../brand';
 
-export async function diff(components: string[]) {
-  const config = readConfig();
+export interface DiffOptions {
+  cwd?: string;
+  project?: string;
+}
+
+export async function diff(components: string[], options: DiffOptions = {}) {
+  const cwd = options.cwd || process.cwd();
+  const config = readConfig({ cwd, project: options.project });
   if (!config) {
     process.exitCode = 1;
     return;
   }
-  const componentsRoot = path.resolve(process.cwd(), config.aliases.components);
+  const componentsRoot = path.resolve(cwd, config.aliases.components);
 
-  const lock = readLockFile();
+  const lock = readLockFile(config.projectScope, cwd);
   const tracked = Object.keys(lock.components).sort();
   if (!tracked.length) {
     console.log('No components are tracked yet. Components installed with "add" (after this version of the CLI) are tracked automatically.');
@@ -48,7 +54,7 @@ export async function diff(components: string[]) {
     return;
   }
   const results = await mapWithConcurrency(targets, DEFAULT_DIFF_CONCURRENCY, (name) =>
-    computeComponentDiff(name, componentsRoot, lock, index)
+    computeComponentDiff(name, componentsRoot, lock, index, config.projectScope)
   );
   spinner.stop();
 
@@ -86,7 +92,8 @@ export async function diff(components: string[]) {
     console.log(`\n✔ Up to date: ${upToDate.join(', ')}`);
   }
   if (anyChanges) {
-    console.log(`\nRun "${CLI_NPX} update${components.length ? ' ' + components.join(' ') : ''}" to apply upstream changes.`);
+    const projArg = options.project ? ` --project ${options.project}` : '';
+    console.log(`\nRun "${CLI_NPX} update${components.length ? ' ' + components.join(' ') : ''}${projArg}" to apply upstream changes.`);
     if (anyConflicts) {
       console.log('Some files were edited both locally and upstream — update will ask how to resolve each one.');
     }

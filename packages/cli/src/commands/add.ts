@@ -22,8 +22,11 @@ import { CLI_NPX } from '../brand';
 import { installLicenseLine } from '../license-note';
 
 export interface AddOptions {
+  cwd?: string;
+  project?: string;
   yes?: boolean;
   overwrite?: boolean;
+  dryRun?: boolean;
 }
 
 function detectPackageManager(cwd: string): 'pnpm' | 'yarn' | 'bun' | 'npm' {
@@ -46,6 +49,7 @@ function installedNpmDeps(cwd: string): Set<string> {
 }
 
 export async function add(components: string[], options: AddOptions = {}) {
+  const cwd = options.cwd || process.cwd();
   let names = (components || []).map((name) => name.trim()).filter(Boolean);
   names = names.map((name) => {
     const canonical = canonicalComponentName(name);
@@ -56,19 +60,19 @@ export async function add(components: string[], options: AddOptions = {}) {
   });
   names = [...new Set(names)];
 
-  if (names.length === 0 && !canPromptInteractively(options)) {
+  if (names.length === 0 && (options.dryRun || !canPromptInteractively(options))) {
     console.error(ADD_NEEDS_NAME);
     process.exitCode = 1;
     return;
   }
 
-  const config = readConfig();
+  const config = readConfig({ cwd, project: options.project });
   if (!config) {
     process.exitCode = 1;
     return;
   }
 
-  const componentsRoot = path.resolve(process.cwd(), config.aliases.components);
+  const componentsRoot = path.resolve(cwd, config.aliases.components);
 
   const indexSpinner = ora('Loading registry index...').start();
   let index: RegistryIndexEntry[];
@@ -148,6 +152,11 @@ export async function add(components: string[], options: AddOptions = {}) {
     const targetDir = path.join(componentsRoot, name);
     if (!fs.existsSync(targetDir)) continue;
     if (options.overwrite) continue;
+    if (options.dryRun) {
+      toInstall.delete(name);
+      console.log(`  [dry-run] Skipped ${name} (already exists; pass --overwrite to replace it).`);
+      continue;
+    }
     // --yes skips prompts. It does not replace a component the project already has.
     if (options.yes) {
       toInstall.delete(name);
@@ -157,7 +166,7 @@ export async function add(components: string[], options: AddOptions = {}) {
     const res = await prompts({
       type: 'confirm',
       name: 'overwrite',
-      message: `${path.relative(process.cwd(), targetDir)} already exists. Overwrite it?`,
+      message: `${path.relative(cwd, targetDir)} already exists. Overwrite it?`,
       initial: false,
     });
     if (!res.overwrite) {
@@ -173,7 +182,7 @@ export async function add(components: string[], options: AddOptions = {}) {
 
   const npmDeps = new Set<string>();
   const installedItems: string[] = [];
-  const lock = readLockFile();
+  const lock = readLockFile(config.projectScope, cwd);
 
   for (const [name, entry] of toInstall) {
     const spinner = ora(`Fetching ${name}...`).start();
@@ -202,12 +211,26 @@ export async function add(components: string[], options: AddOptions = {}) {
     }
 
     const targetDir = path.join(componentsRoot, name);
+    if (options.dryRun) {
+      spinner.stop();
+      for (const file of item.files) {
+        const filePath = path.join(targetDir, file.name);
+        const action = fs.existsSync(filePath) ? 'OVERWRITE' : 'CREATE';
+        console.log(
+          `[dry-run] ${action} ${path.relative(cwd, filePath).replace(/\\/g, '/')} (${Buffer.byteLength(file.content, 'utf8')} B)`
+        );
+      }
+      item.dependencies.forEach((d) => npmDeps.add(d));
+      installedItems.push(name);
+      continue;
+    }
+
     try {
       for (const file of item.files) {
         const filePath = path.join(targetDir, file.name);
         fs.mkdirSync(path.dirname(filePath), { recursive: true });
         fs.writeFileSync(filePath, file.content, 'utf8');
-        writeSnapshot(name, file.name, file.content);
+        writeSnapshot(name, file.name, file.content, config.projectScope);
       }
     } catch (err: any) {
       spinner.fail(`Failed to write ${name}: ${err.message}`);
@@ -218,21 +241,18 @@ export async function add(components: string[], options: AddOptions = {}) {
     item.dependencies.forEach((d) => npmDeps.add(d));
     installedItems.push(name);
     recordComponent(lock, name, entry.tier, item.files);
-    spinner.succeed(`${name} → ${path.relative(process.cwd(), targetDir)}${entry.tier === 'pro' ? '  (pro)' : ''}`);
+    spinner.succeed(`${name} → ${path.relative(cwd, targetDir)}${entry.tier === 'pro' ? '  (pro)' : ''}`);
     console.log(installLicenseLine(name, entry.tier));
   }
 
-  if (installedItems.length) {
-    writeLockFile(lock);
+  if (!options.dryRun && installedItems.length) {
+    writeLockFile(lock, config.projectScope, cwd);
   }
 
-  // Print the install command instead of spawning npm/pnpm/yarn/bun.
-  // child_process is flagged as "shell access" by supply-chain scanners even
-  // when `shell` is false; the CLI never executes a package manager.
-  const existing = installedNpmDeps(process.cwd());
+  const existing = installedNpmDeps(cwd);
   const missingDeps = [...npmDeps].filter((d) => !existing.has(d));
   if (missingDeps.length) {
-    const pm = detectPackageManager(process.cwd());
+    const pm = detectPackageManager(cwd);
     const cmd =
       pm === 'npm'
         ? `npm install ${missingDeps.join(' ')}`
@@ -240,6 +260,13 @@ export async function add(components: string[], options: AddOptions = {}) {
     console.log(
       `\nInstall missing npm ${missingDeps.length === 1 ? 'dependency' : 'dependencies'}:\n  ${cmd}`
     );
+  }
+
+  if (options.dryRun) {
+    console.log(
+      `\n[dry-run] Would add ${installedItems.length} ${installedItems.length === 1 ? 'component' : 'components'}: ${installedItems.join(', ')}`
+    );
+    return;
   }
 
   console.log(`\n✔ Added ${installedItems.length} ${installedItems.length === 1 ? 'component' : 'components'}: ${installedItems.join(', ')}`);

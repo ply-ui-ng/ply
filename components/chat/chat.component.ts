@@ -1,5 +1,5 @@
-import { ChangeDetectionStrategy, Component, booleanAttribute, computed, input, output } from '@angular/core';
-import { ChatMessage } from '../types';
+import { ChangeDetectionStrategy, Component, booleanAttribute, computed, input, model, output } from '@angular/core';
+import { ChatMessage, ChatModelOption, ChatSlashCommand } from '../types';
 import { cn } from '../tw-merge/tw-merge';
 import { AvatarComponent } from '../avatar/avatar.component';
 import { ChatMessageComponent } from './chat-message.component';
@@ -77,18 +77,26 @@ export class ChatComponent {
    */
   readonly emptyTitle = input('How can I help?');
 
-  /**
-   * Empty-state description.
-   * @example
-   * <ply-chat emptyDescription="Ask about your codebase."></ply-chat>
-   */
+  /** Empty-state description. */
   readonly emptyDescription = input('Send a message to start the conversation.');
+
+  /** Optional model selector options forwarded to `ply-chat-prompt`. */
+  readonly models = input<ChatModelOption[]>([]);
+
+  /** Active model id when `models` is provided. Two-way bindable. */
+  readonly selectedModel = model('');
+
+  /** Optional `/` slash-command suggestions forwarded to `ply-chat-prompt`. */
+  readonly slashCommands = input<ChatSlashCommand[]>([]);
 
   /** Emits the user prompt. */
   readonly send = output<string>();
 
   /** Emits when the user stops generation. */
   readonly stop = output<void>();
+
+  /** Emits when a `/` slash command is selected in the composer. */
+  readonly commandSelect = output<ChatSlashCommand>();
 
   protected readonly headerInitials = computed(() => {
     const label = this.title().trim();

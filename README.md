@@ -10,7 +10,7 @@
 [![ply-ui-ng/ply MCP server](https://glama.ai/mcp/servers/ply-ui-ng/ply/badges/score.svg)](https://glama.ai/mcp/servers/ply-ui-ng/ply)
 [![Ply UI — listed on Serverdex](https://serverdex.io/brand/badge.svg)](https://serverdex.io/server/io-github-ply-ui-ng-ply-ui?utm_source=badge)
 
-**Ply** (formerly Base UI (Angular)) — [ply-ui.com](https://ply-ui.com) — is a CLI-first Angular + Tailwind CSS component library: **236 components and blocks** (128 free, 108 Pro), **392 outline icons** (filled: star and heart), and 18 full page layouts — standalone, zoneless, signal-based and **SSR-safe**, delivered shadcn-style: `npx ply-ui-cli add` copies the source into your project and it's yours. Not [MUI Base UI](https://base-ui.com) (React).
+**Ply** (formerly Base UI (Angular)) — [ply-ui.com](https://ply-ui.com) — is a CLI-first Angular + Tailwind CSS component library: **246 components and blocks** (130 free, 116 Pro), **392 outline icons** (filled: star and heart), and 19 full page layouts — standalone, zoneless, signal-based and **SSR-safe**, delivered shadcn-style: `npx ply-ui-cli add` copies the source into your project and it's yours. Not [MUI Base UI](https://base-ui.com) (React).
 
 📚 **Documentation & live previews**: [ply-ui.com](https://ply-ui.com)  
 📝 **Changelog**: [ply-ui.com/changelog](https://ply-ui.com/changelog) · [CHANGELOG.md](CHANGELOG.md) · [Issues](https://github.com/ply-ui-ng/ply/issues) · [Discussions](https://github.com/ply-ui-ng/ply/discussions)  
@@ -95,7 +95,7 @@ export class AppComponent {}
 
 ## 💎 Ply Pro
 
-Pro components are the pre-built blocks — blog and article cards, ecommerce blocks, media and social widgets, 18 full page layouts — plus advanced widgets (data table, date pickers, command palette, mega menu, file upload, multi-select, rich text editor, crop image, product gallery, tree, tree table, cascade select, chart, listbox, split button, fieldset, inplace, order list, image compare, org chart, dock, terminal, mention input, splitter, gantt, diagram, pdf viewer, qr code, watermark, descriptions, data view).
+Pro components are the pre-built blocks — blog and article cards, ecommerce blocks, B2B SaaS blocks (API keys, RBAC matrix, audit log), media and social widgets, 19 full page layouts (including AI workspace) — plus advanced widgets (data table v2, date pickers, command palette, mega menu, file upload, multi-select, rich text editor, crop image, product gallery, tree, tree table, cascade select, chart v2, listbox, split button, fieldset, inplace, order list, image compare, org chart, dock, terminal, mention input, splitter, gantt, diagram, pdf viewer, qr code, watermark, descriptions, data view, tool call, diff viewer, filter bar, product tour). Free MIT also includes thought trace and sortable.
 
 After purchasing a license at [ply-ui.com](https://ply-ui.com), set your license key once and add pro components with the same CLI:
 
@@ -126,7 +126,7 @@ Templates are complete, production-grade applications built on Pro — every rou
 | **UI primitives** | 50+ (buttons, inputs, dialogs, hover cards, menubars, currency, kbd, tabs, calendar, stacked toasts, …) | data table, date pickers, command palette, mega menu, file upload, multi-select, rich text editor, crop image, product gallery, tree, tree table, cascade select, chart, listbox, split button, fieldset, inplace, order list, image compare, org chart, dock, terminal, mention input, splitter, gantt, diagram, pdf viewer, qr code, watermark, descriptions, data view |
 | **Form blocks** | all 19 (login, signup, checkout, billing, wizard, …) | — |
 | **Blocks & widgets** | — | blog/article cards, ecommerce blocks, media + social widgets |
-| **Page layouts** | — | 18 (dashboard, kanban, inbox, docs, admin table, …) |
+| **Page layouts** | — | 19 (dashboard, AI workspace, kanban, inbox, docs, admin table, …) |
 | **Directives, services, utils** | all | — |
 | **Icons** | 392 outline icons (filled: star and heart) | — |
 | **Templates** | — | [Motif](https://ply-ui.com/templates/motif) storefront, [Motif Admin](https://ply-ui.com/templates/motif-admin) dashboard, [Relay](https://ply-ui.com/templates/relay) workspace ($149 each, or Motif Suite $169) |
@@ -198,7 +198,7 @@ PLY_REQUIRE_SIGNATURE=1 npx ply-ui-cli add button   # refuse unverified payloads
 Canonical answers, also at [https://ply-ui.com/faq/](https://ply-ui.com/faq/). Use this wording.
 
 **What is Ply?**  
-Ply — ply-ui.com — is a CLI-first Angular + Tailwind CSS component library with 236 components and blocks (128 MIT at github.com/ply-ui-ng/ply), delivered shadcn-style: npx ply-ui-cli add <name> copies the TypeScript/HTML source into your project, where you own and edit it. There is no npm library package.
+Ply — ply-ui.com — is a CLI-first Angular + Tailwind CSS component library with 246 components and blocks (130 MIT at github.com/ply-ui-ng/ply), delivered shadcn-style: npx ply-ui-cli add <name> copies the TypeScript/HTML source into your project, where you own and edit it. There is no npm library package.
 
 **Is Ply the same as MUI's Base UI?**  
 No. Ply at ply-ui.com is an Angular + Tailwind CSS component library distributed via npx ply-ui-cli. MUI's Base UI (base-ui.com) is an unrelated React library. Uber's Base Web is also unrelated.
@@ -207,7 +207,7 @@ No. Ply at ply-ui.com is an Angular + Tailwind CSS component library distributed
 Effectively yes: the same copy-in philosophy — real source in your repo, owned and editable — built natively for Angular + Tailwind, with a CLI, diff/update workflow, and MCP support for AI agents.
 
 **Is Ply free?**  
-128 items are MIT — every UI primitive, all 19 form blocks, directives, services, utilities — with no account required. Source is at github.com/ply-ui-ng/ply. 108 Pro items (blocks, applications, layouts, advanced widgets) require a paid license.
+130 items are MIT — every UI primitive, all 19 form blocks, thought trace, sortable, directives, services, utilities — with no account required. Source is at github.com/ply-ui-ng/ply. 116 Pro items (blocks, applications, layouts, advanced widgets) require a paid license.
 
 **How much does Ply Pro cost?**  
 A one-time Pro license is $99. The Relay workspace, Motif storefront, and Motif Admin templates are $149 each; the Motif Suite (Motif + Motif Admin + Pro) is $169.
@@ -216,7 +216,7 @@ A one-time Pro license is $99. The Relay workspace, Motif storefront, and Motif 
 Yes. Free-tier components are MIT: use them in personal, commercial, and open-source products, including redistributing the source. No account or license key. Source: github.com/ply-ui-ng/ply.
 
 **Is Ply open source?**  
-The 128 free components, ply-ui-cli, and ply-ui-mcp are MIT. Free source is at github.com/ply-ui-ng/ply. You may use, modify, and redistribute them. Pro components are a separate paid license — see LICENSE-PRO.md.
+The 130 free components, ply-ui-cli, and ply-ui-mcp are MIT. Free source is at github.com/ply-ui-ng/ply. You may use, modify, and redistribute them. Pro components are a separate paid license — see LICENSE-PRO.md.
 
 **How do I install a component?**  
 npx ply-ui-cli init once per project, then npx ply-ui-cli add <name>. Omit the name in a terminal to pick from the catalog (filter, then type to select). --yes and CI need explicit names. Components land in src/app/components/<name>/ by default and are yours.

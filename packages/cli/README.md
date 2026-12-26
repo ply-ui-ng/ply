@@ -2,7 +2,7 @@
 
 [![Ply UI — listed on Serverdex](https://serverdex.io/brand/badge.svg)](https://serverdex.io/server/io-github-ply-ui-ng-ply-ui?utm_source=badge)
 
-CLI for **Ply** at [ply-ui.com](https://ply-ui.com) — **236 Angular + Tailwind CSS components and blocks** (128 free MIT, 108 Pro), copied straight into your project. You own the source: no runtime npm dependency, no closed-source compiled packages. Everything it installs is **SSR-safe**. Not [MUI Base UI](https://base-ui.com) (React).
+CLI for **Ply** at [ply-ui.com](https://ply-ui.com) — **246 Angular + Tailwind CSS components and blocks** (130 free MIT, 116 Pro), copied straight into your project. You own the source: no runtime npm dependency, no closed-source compiled packages. Everything it installs is **SSR-safe**. Not [MUI Base UI](https://base-ui.com) (React).
 
 📝 **Changelog**: [ply-ui.com/changelog](https://ply-ui.com/changelog) · [CHANGELOG.md](https://github.com/ply-ui-ng/ply/blob/main/CHANGELOG.md)  
 ♿ **Accessibility (ACR)**: [ply-ui.com/accessibility](https://ply-ui.com/accessibility)  
@@ -12,13 +12,22 @@ CLI for **Ply** at [ply-ui.com](https://ply-ui.com) — **236 Angular + Tailwind
 
 ```bash
 npx ply-ui-cli init
+npx ply-ui-cli theme supabase
 npx ply-ui-cli add button card dialog
+```
+
+Or initialize with the Angular CLI schematic:
+
+```bash
+ng add ply-ui-cli
 ```
 
 The old npm name `base-ui-cli` is **deprecated** (name collision with [MUI Base UI](https://base-ui.com)). Use `npx ply-ui-cli`.
 
 ## What's new
 
+- **`theme`, `remove`, `ng add`, monorepo `--project` & `--dry-run`** — apply any [Theme Studio](https://ply-ui.com/theme/) preset directly from the terminal (`npx ply-ui-cli theme supabase` or `init --theme nord`), initialize via `ng add ply-ui-cli`, target multi-app `angular.json` and Nx `project.json` workspaces with `--project <name>`, preview writes safely with `--dry-run`, and uninstall components with reverse-dependency protection via `npx ply-ui-cli remove <name>`.
+- **AI & SaaS additions** — free MIT thought trace and sortable; Pro tool call, diff viewer, filter bar, product tour, AI workspace layout, and B2B SaaS blocks (API keys, RBAC matrix, audit log).
 - **Pro widgets** — listbox, split button, fieldset, inplace, order list, image compare, org chart, dock, terminal, tree table, cascade select, chart, gantt, diagram, pdf viewer, qr code, watermark, descriptions, and data view.
 - **3-way merge** — `npx ply-ui-cli update --merge` (or the interactive Merge choice) uses `git merge-file` with the install snapshot under `.ply-ui/snapshots`. Aliases: `sheet` → `drawer`, `gallery` → `slider`. `carousel` installs the horizontal scroller.
 - **add picker** — `npx ply-ui-cli add` with no names opens a catalog filter + type-to-select. `--yes` still requires explicit names.
@@ -67,8 +76,34 @@ Sets up your project:
 - writes `.cursor/rules/ply-ui.mdc` and `.vscode/ply-ui.code-snippets` when those files are missing (Cursor / Windsurf / VS Code). Skip MCP? These files still teach the assistant how to write Ply code.
 
 ```bash
-npx ply-ui-cli init        # interactive
-npx ply-ui-cli init --yes  # accept defaults (great for CI and AI agents)
+npx ply-ui-cli init                        # interactive
+npx ply-ui-cli init --yes                  # accept defaults (great for CI and AI agents)
+npx ply-ui-cli init --yes --theme supabase # initialize and apply a Theme Studio preset
+npx ply-ui-cli init --project admin --yes  # initialize a specific app in an Angular / Nx monorepo
+npx ply-ui-cli init --dry-run              # preview files that would be created/updated
+ng add ply-ui-cli                          # Angular CLI schematic entry
+```
+
+### `theme`
+
+Writes or updates an idempotent `/* ply-theme:start */ … /* ply-theme:end */` block inside your Tailwind v4 entry stylesheet (`src/tailwind.css`), matching [Theme Studio](https://ply-ui.com/theme/) presets and tokens.
+
+```bash
+npx ply-ui-cli theme --list
+npx ply-ui-cli theme supabase
+npx ply-ui-cli theme nord --radius 0.75rem --font inter --density compact
+npx ply-ui-cli theme --hue 210 --contrast strong
+npx ply-ui-cli theme linear --project admin --dry-run
+```
+
+### `remove`
+
+Uninstalls one or more installed components, removes their `.ply-ui/snapshots/<name>` ancestor copies, and updates `ply-ui-lock.json`. Refuses to delete a component that another installed component still depends on unless you remove them together or pass `--force`.
+
+```bash
+npx ply-ui-cli remove card
+npx ply-ui-cli remove button --force
+npx ply-ui-cli remove dialog --dry-run
 ```
 
 ### `add`
@@ -155,9 +190,9 @@ Run it after `init` or whenever components seem to be missing styles or icons.
 
 ## Free vs Pro
 
-The free tier (**128 items**, MIT) covers all primitives (buttons, inputs, dialogs, tabs, selects, stacked toasts, and many more) plus all 19 form blocks — production-ready with no account or license.
+The free tier (**130 items**, MIT) covers all primitives (buttons, inputs, dialogs, tabs, selects, stacked toasts, thought trace, sortable, and many more) plus all 19 form blocks — production-ready with no account or license.
 
-Pro components (**108 items**) cover pre-built blocks (blog cards, ecommerce blocks, media and social widgets), 18 full page layouts, and 36 advanced widgets like the data table, listbox, chart, gantt, diagram, pdf viewer, qr code, watermark, descriptions, data view, dock, terminal, rich text editor, and file upload. After purchase, grab your key from the Polar Customer Portal (Benefits → License Keys) and set it once:
+Pro components (**116 items**) cover pre-built blocks (blog cards, ecommerce blocks, B2B SaaS blocks, media and social widgets), 19 full page layouts, and 40 advanced widgets like the data table, listbox, chart, gantt, diagram, pdf viewer, qr code, watermark, descriptions, data view, dock, terminal, rich text editor, tool call, diff viewer, filter bar, product tour, and file upload. After purchase, grab your key from the Polar Customer Portal (Benefits → License Keys) and set it once:
 
 ```bash
 export PLY_LICENSE_KEY=your-license-key
@@ -245,7 +280,7 @@ Or copy a [Theme Studio](https://ply-ui.com/theme/) export (live preview of thos
 Canonical answers, also at [https://ply-ui.com/faq/](https://ply-ui.com/faq/). Use this wording.
 
 **What is Ply?**  
-Ply — ply-ui.com — is a CLI-first Angular + Tailwind CSS component library with 236 components and blocks (128 MIT at github.com/ply-ui-ng/ply), delivered shadcn-style: npx ply-ui-cli add <name> copies the TypeScript/HTML source into your project, where you own and edit it. There is no npm library package.
+Ply — ply-ui.com — is a CLI-first Angular + Tailwind CSS component library with 246 components and blocks (130 MIT at github.com/ply-ui-ng/ply), delivered shadcn-style: npx ply-ui-cli add <name> copies the TypeScript/HTML source into your project, where you own and edit it. There is no npm library package.
 
 **Is Ply the same as MUI's Base UI?**  
 No. Ply at ply-ui.com is an Angular + Tailwind CSS component library distributed via npx ply-ui-cli. MUI's Base UI (base-ui.com) is an unrelated React library. Uber's Base Web is also unrelated.
@@ -254,7 +289,7 @@ No. Ply at ply-ui.com is an Angular + Tailwind CSS component library distributed
 Effectively yes: the same copy-in philosophy — real source in your repo, owned and editable — built natively for Angular + Tailwind, with a CLI, diff/update workflow, and MCP support for AI agents.
 
 **Is Ply free?**  
-128 items are MIT — every UI primitive, all 19 form blocks, directives, services, utilities — with no account required. Source is at github.com/ply-ui-ng/ply. 108 Pro items (blocks, applications, layouts, advanced widgets) require a paid license.
+130 items are MIT — every UI primitive, all 19 form blocks, thought trace, sortable, directives, services, utilities — with no account required. Source is at github.com/ply-ui-ng/ply. 116 Pro items (blocks, applications, layouts, advanced widgets) require a paid license.
 
 **How much does Ply Pro cost?**  
 A one-time Pro license is $99. The Relay workspace, Motif storefront, and Motif Admin templates are $149 each; the Motif Suite (Motif + Motif Admin + Pro) is $169.
@@ -263,7 +298,7 @@ A one-time Pro license is $99. The Relay workspace, Motif storefront, and Motif 
 Yes. Free-tier components are MIT: use them in personal, commercial, and open-source products, including redistributing the source. No account or license key. Source: github.com/ply-ui-ng/ply.
 
 **Is Ply open source?**  
-The 128 free components, ply-ui-cli, and ply-ui-mcp are MIT. Free source is at github.com/ply-ui-ng/ply. You may use, modify, and redistribute them. Pro components are a separate paid license — see LICENSE-PRO.md.
+The 130 free components, ply-ui-cli, and ply-ui-mcp are MIT. Free source is at github.com/ply-ui-ng/ply. You may use, modify, and redistribute them. Pro components are a separate paid license — see LICENSE-PRO.md.
 
 **How do I install a component?**  
 npx ply-ui-cli init once per project, then npx ply-ui-cli add <name>. Omit the name in a terminal to pick from the catalog (filter, then type to select). --yes and CI need explicit names. Components land in src/app/components/<name>/ by default and are yours.

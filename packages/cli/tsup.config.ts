@@ -1,10 +1,11 @@
-import { readFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'tsup';
 
+const rootDir = dirname(fileURLToPath(import.meta.url));
 const cliVersion = (
-  JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'package.json'), 'utf8')) as {
+  JSON.parse(readFileSync(join(rootDir, 'package.json'), 'utf8')) as {
     version: string;
   }
 ).version;
@@ -28,11 +29,14 @@ export default defineConfig({
     sync: 'src/sync.ts',
     'commands/init': 'src/commands/init.ts',
     'commands/add': 'src/commands/add.ts',
+    'commands/remove': 'src/commands/remove.ts',
+    'commands/theme': 'src/commands/theme.ts',
     'commands/list': 'src/commands/list.ts',
     'commands/diff': 'src/commands/diff.ts',
     'commands/update': 'src/commands/update.ts',
     'commands/changelog': 'src/commands/changelog.ts',
     'commands/doctor': 'src/commands/doctor.ts',
+    'schematics/ng-add/index': 'src/schematics/ng-add/index.ts',
   },
   format: ['cjs'],
   target: 'es2020',
@@ -51,6 +55,10 @@ export default defineConfig({
     './commands/init.js',
     './commands/add',
     './commands/add.js',
+    './commands/remove',
+    './commands/remove.js',
+    './commands/theme',
+    './commands/theme.js',
     './commands/list',
     './commands/list.js',
     './commands/diff',
@@ -65,13 +73,28 @@ export default defineConfig({
     './vendor.js',
     '../vendor',
     '../vendor.js',
+    '../../vendor',
+    '../../vendor.js',
     './registry',
     './registry.js',
     '../registry',
     '../registry.js',
+    '../../registry',
+    '../../registry.js',
     './sync',
     './sync.js',
     '../sync',
     '../sync.js',
   ],
+  async onSuccess() {
+    mkdirSync(join(rootDir, 'dist/schematics/ng-add'), { recursive: true });
+    copyFileSync(
+      join(rootDir, 'src/schematics/collection.json'),
+      join(rootDir, 'dist/schematics/collection.json')
+    );
+    copyFileSync(
+      join(rootDir, 'src/schematics/ng-add/schema.json'),
+      join(rootDir, 'dist/schematics/ng-add/schema.json')
+    );
+  },
 });

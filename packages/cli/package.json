@@ -19,6 +19,10 @@
   "bin": {
     "ply-ui-cli": "dist/index.js"
   },
+  "schematics": "./dist/schematics/collection.json",
+  "ng-add": {
+    "save": false
+  },
   "files": [
     "dist",
     "README.md",

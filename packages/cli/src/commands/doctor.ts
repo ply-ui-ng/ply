@@ -12,6 +12,11 @@ import {
   cssImportCandidates,
   sourceDirectiveCovers,
 } from '../paths';
+import {
+  ResolvedWorkspaceProject,
+  resolveProjectAssetsTarget,
+  resolveWorkspaceProject,
+} from '../workspace';
 
 type CheckStatus = 'ok' | 'warn' | 'error';
 
@@ -21,41 +26,16 @@ interface Check {
   message: string;
 }
 
-interface DoctorConfig {
+interface DoctorProjectEntry {
   aliases?: { components?: string; utils?: string };
   tailwind?: { config?: string; css?: string };
 }
 
+interface DoctorConfig extends DoctorProjectEntry {
+  projects?: Record<string, DoctorProjectEntry>;
+}
+
 const ICON_SPRITES = ['icons.svg', 'icons-filled.svg'];
-
-function pickAngularProject(angularJson: any): { name: string; project: any } | null {
-  const projects = angularJson?.projects || {};
-  const names = Object.keys(projects);
-  if (!names.length) return null;
-  const appName =
-    names.find((n) => projects[n].projectType === 'application' && projects[n].architect?.build) ||
-    names.find((n) => projects[n].architect?.build) ||
-    names[0];
-  return { name: appName, project: projects[appName] };
-}
-
-function resolveAssetsDir(cwd: string, angularJson: any): string {
-  const picked = pickAngularProject(angularJson);
-  const buildOptions = picked?.project?.architect?.build?.options;
-  if (!buildOptions) return path.resolve(cwd, 'src/assets');
-
-  const assets: any[] = buildOptions.assets || [];
-  const hasSrcAssets = assets.some(
-    (a) => a === 'src/assets' || (typeof a === 'object' && a?.input === 'src/assets'),
-  );
-  const publicEntry = assets.find(
-    (a) => a === 'public' || (typeof a === 'object' && a?.input === 'public'),
-  );
-
-  if (hasSrcAssets) return path.resolve(cwd, 'src/assets');
-  if (publicEntry) return path.resolve(cwd, 'public/assets');
-  return path.resolve(cwd, 'src/assets');
-}
 
 function readJsonSafe<T = any>(filePath: string): T | null {
   try {
@@ -92,9 +72,8 @@ export function angularMajorFromRange(range: string | undefined): number | null 
   return match ? Number(match[1]) : null;
 }
 
-function listedStyleFiles(angularJson: any): string[] {
-  const picked = pickAngularProject(angularJson);
-  const styles: any[] = picked?.project?.architect?.build?.options?.styles || [];
+function listedStyleFiles(resolved: ResolvedWorkspaceProject | null): string[] {
+  const styles: any[] = resolved?.buildOptions?.styles || [];
   const files: string[] = [];
   for (const entry of styles) {
     if (typeof entry === 'string') files.push(entry);
@@ -110,38 +89,60 @@ function stylesArrayIncludes(cwd: string, listed: string[], stylesPath: string):
 
 export interface DoctorOptions {
   cwd?: string;
+  project?: string;
 }
 
 export async function doctor(options: DoctorOptions = {}): Promise<void> {
   const cwd = options.cwd || process.cwd();
+  const projectName = options.project?.trim() || undefined;
   const relative = (filePath: string) => path.relative(cwd, filePath) || '.';
   const spinner = ora('Checking Ply setup...').start();
   const checks: Check[] = [];
 
   // 1. ply-ui.json (or legacy base-ui.json)
   const configPath = configFilePath(cwd);
-  let config: DoctorConfig | null = null;
+  let config: DoctorProjectEntry | null = null;
   if (!configPath) {
     checks.push({
       name: CONFIG_FILE,
       status: 'error',
-      message: `Not found (also looked for ${LEGACY_CONFIG_FILE}). Run "${CLI_NPX} init" first.`,
+      message: `Not found (also looked for ${LEGACY_CONFIG_FILE}). Run "${CLI_NPX} init${projectName ? ' --project ' + projectName : ''}" first.`,
     });
   } else {
-    config = readJsonSafe<DoctorConfig>(configPath);
-    if (!config) {
+    const rawConfig = readJsonSafe<DoctorConfig>(configPath);
+    if (!rawConfig) {
       checks.push({
         name: CONFIG_FILE,
         status: 'error',
         message: `${relative(configPath)} exists but is not valid JSON.`,
       });
-    } else if (!config.aliases?.components) {
+    } else if (projectName && rawConfig.projects?.[projectName]) {
+      const projEntry = rawConfig.projects[projectName];
+      config = {
+        aliases: projEntry.aliases,
+        tailwind: { ...rawConfig.tailwind, ...projEntry.tailwind },
+      };
+      if (!config.aliases?.components) {
+        checks.push({
+          name: CONFIG_FILE,
+          status: 'error',
+          message: `${relative(configPath)} projects["${projectName}"] is missing aliases.components.`,
+        });
+      } else {
+        checks.push({
+          name: CONFIG_FILE,
+          status: 'ok',
+          message: `${relative(configPath)} exists and projects["${projectName}"].aliases.components is set.`,
+        });
+      }
+    } else if (!rawConfig.aliases?.components) {
       checks.push({
         name: CONFIG_FILE,
         status: 'error',
         message: `${relative(configPath)} is missing aliases.components.`,
       });
     } else {
+      config = rawConfig;
       checks.push({
         name: CONFIG_FILE,
         status: 'ok',
@@ -150,31 +151,44 @@ export async function doctor(options: DoctorOptions = {}): Promise<void> {
     }
   }
 
-  // 2. Angular workspace
-  const angularJsonPath = path.resolve(cwd, 'angular.json');
-  let angularJson: any = null;
-  if (!fs.existsSync(angularJsonPath)) {
-    checks.push({
-      name: 'Angular workspace',
-      status: 'warn',
-      message: 'No angular.json found. Is this an Angular workspace?',
-    });
-  } else {
-    angularJson = readJsonSafe(angularJsonPath);
-    const picked = angularJson ? pickAngularProject(angularJson) : null;
-    if (!picked) {
+  // 2. Angular / Nx workspace
+  let wsProject: ResolvedWorkspaceProject | null = null;
+  try {
+    wsProject = resolveWorkspaceProject(cwd, projectName);
+    if (!wsProject) {
+      const angularJsonPath = path.resolve(cwd, 'angular.json');
+      if (fs.existsSync(angularJsonPath)) {
+        checks.push({
+          name: 'Angular workspace',
+          status: 'error',
+          message: `${relative(angularJsonPath)} has no buildable project.`,
+        });
+      } else {
+        checks.push({
+          name: 'Angular workspace',
+          status: 'warn',
+          message: 'No angular.json or Nx project.json found. Is this an Angular workspace?',
+        });
+      }
+    } else if (!wsProject.buildOptions) {
       checks.push({
         name: 'Angular workspace',
         status: 'error',
-        message: `${relative(angularJsonPath)} has no buildable project.`,
+        message: `Project "${wsProject.name}" has no build options in ${wsProject.origin}.`,
       });
     } else {
       checks.push({
         name: 'Angular workspace',
         status: 'ok',
-        message: `Buildable project "${picked.name}" found.`,
+        message: `Buildable project "${wsProject.name}" found (${wsProject.origin}).`,
       });
     }
+  } catch (err: any) {
+    checks.push({
+      name: 'Angular workspace',
+      status: 'error',
+      message: err.message,
+    });
   }
 
   // 3. package.json dependencies
@@ -243,7 +257,8 @@ export async function doctor(options: DoctorOptions = {}): Promise<void> {
   }
 
   // 4. Tailwind CSS entry
-  const tailwindPath = path.resolve(cwd, config?.tailwind?.config || 'src/tailwind.css');
+  const defaultSourceRoot = wsProject?.sourceRoot || 'src';
+  const tailwindPath = path.resolve(cwd, config?.tailwind?.config || `${defaultSourceRoot}/tailwind.css`);
   const tailwindContent = readTextSafe(tailwindPath);
   if (!tailwindContent) {
     checks.push({
@@ -282,7 +297,7 @@ export async function doctor(options: DoctorOptions = {}): Promise<void> {
         message: `No @source directives found in ${relative(tailwindPath)}. Components will not be scanned for classes.`,
       });
     } else {
-      const componentsAlias = config?.aliases?.components || 'src/app/components';
+      const componentsAlias = config?.aliases?.components || `${defaultSourceRoot}/app/components`;
       const componentsDir = path.resolve(cwd, componentsAlias);
       const tailwindDir = path.dirname(tailwindPath);
       const hasComponentSource = sourceMatches.some((m) => {
@@ -308,7 +323,7 @@ export async function doctor(options: DoctorOptions = {}): Promise<void> {
   }
 
   // 7. Global styles and ply-ui.css
-  const stylesPath = path.resolve(cwd, config?.tailwind?.css || 'src/styles.scss');
+  const stylesPath = path.resolve(cwd, config?.tailwind?.css || `${defaultSourceRoot}/styles.scss`);
   const stylesContent = readTextSafe(stylesPath);
   if (!stylesContent) {
     checks.push({
@@ -351,26 +366,26 @@ export async function doctor(options: DoctorOptions = {}): Promise<void> {
       });
     }
 
-    if (angularJson && pickAngularProject(angularJson)) {
-      const listed = listedStyleFiles(angularJson);
+    if (wsProject && wsProject.buildOptions) {
+      const listed = listedStyleFiles(wsProject);
       if (!stylesArrayIncludes(cwd, listed, stylesPath)) {
         checks.push({
           name: 'angular.json styles',
           status: 'error',
-          message: `${relative(stylesPath)} is not in the angular.json styles array, so the global stylesheet is not built.`,
+          message: `${relative(stylesPath)} is not in the ${wsProject.origin} styles array, so the global stylesheet is not built.`,
         });
       } else {
         checks.push({
           name: 'angular.json styles',
           status: 'ok',
-          message: `${relative(stylesPath)} is listed in angular.json styles.`,
+          message: `${relative(stylesPath)} is listed in ${wsProject.origin} styles.`,
         });
       }
     }
   }
 
   // 8. Icon sprites
-  const assetsDir = angularJson ? resolveAssetsDir(cwd, angularJson) : path.resolve(cwd, 'src/assets');
+  const assetsDir = resolveProjectAssetsTarget(cwd, wsProject, ICON_SPRITES).assetsDir;
   const missingSprites = ICON_SPRITES.filter((s) => !fs.existsSync(path.join(assetsDir, s)));
   if (missingSprites.length) {
     checks.push({

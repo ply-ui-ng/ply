@@ -10,6 +10,11 @@ Also published at [https://ply-ui.com/changelog](https://ply-ui.com/changelog).
 
 ## December 2026
 
+- **Features** — **mcp:** add public API schemas to get_component, theme tools, recipes & prompts
+- **Tests** — **cli:** include required fields in update mock index entry
+- **Bug Fixes** — **base:** harden lightbox URLs, dispose overlays, fix zoneless dropdown, icons & a11y
+- **Features** — **cli,mcp,worker:** parallelize diff/update, auto-install deps, bound cache, dedup API catalog
+- **Chores** — strict lib TS flags, drop unused deps/CommonModule, OnPush/signal inputs, shared checkout URLs
 - **Chores** — **deps:** update Angular to 22.3.3/CDK 22.3.4/CLI 22.3.2 and fix strict TS in code & inbox-workspace
 - **Features** — **site,cli,mcp:** add /welcome-pro onboarding, fix pricing/templates conversion, and polish docs UX
 - **Features** — add dark mode support and class merging to badge component and refine license validation worker

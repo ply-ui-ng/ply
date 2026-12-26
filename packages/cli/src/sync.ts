@@ -125,7 +125,8 @@ export async function computeComponentDiff(
   name: string,
   componentsRoot: string,
   lock: LockFile,
-  index: RegistryIndexEntry[]
+  index: RegistryIndexEntry[],
+  projectScope?: string
 ): Promise<ComponentDiff> {
   const lockEntry = lock.components[name];
   if (!lockEntry) {
@@ -164,7 +165,7 @@ export async function computeComponentDiff(
 
     const status = classifyFileStatus({ installedHash, localHash, upstreamHash });
     const ancestorContent =
-      status === 'conflict' ? readSnapshot(name, relPath, installedHash) : undefined;
+      status === 'conflict' ? readSnapshot(name, relPath, installedHash, projectScope) : undefined;
     files.push({ path: relPath, status, localContent, upstreamContent, ancestorContent });
   }
 

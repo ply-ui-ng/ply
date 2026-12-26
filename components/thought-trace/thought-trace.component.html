@@ -1,0 +1,61 @@
+<button
+  type="button"
+  class="flex w-full items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 text-start transition-colors hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ply-ring)] dark:hover:bg-slate-700/40"
+  [attr.aria-expanded]="expanded()"
+  [attr.aria-controls]="panelId"
+  (click)="toggle()">
+  <div class="flex min-w-0 items-center gap-2.5">
+    <span class="relative flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-blue-50 dark:bg-blue-950/60">
+      <ply-icon
+        name="sparkles"
+        class="h-3.5 w-3.5 stroke-blue-600 dark:stroke-blue-400"
+        [class.animate-pulse]="status() === 'streaming'"
+        [class.motion-reduce:animate-none]="status() === 'streaming'"></ply-icon>
+    </span>
+    <span class="truncate text-xs font-semibold text-slate-800 dark:text-slate-100">
+      {{ headerText() }}
+    </span>
+    @if (steps().length > 0) {
+      <span class="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600 dark:bg-slate-700 dark:text-slate-300">
+        {{ steps().length }} {{ steps().length === 1 ? 'step' : 'steps' }}
+      </span>
+    }
+  </div>
+  <ply-icon
+    name="chevron-right"
+    class="h-3.5 w-3.5 shrink-0 stroke-slate-400 transition-transform duration-150 dark:stroke-slate-500"
+    [class.rotate-90]="expanded()"></ply-icon>
+</button>
+
+@if (expanded()) {
+  <div
+    [id]="panelId"
+    role="region"
+    [attr.aria-label]="headerText()"
+    class="border-t border-slate-100 px-3.5 py-3 text-xs text-slate-600 dark:border-slate-700/70 dark:text-slate-300">
+    @if (steps().length > 0) {
+      <ol class="m-0 list-none space-y-2.5 p-0">
+        @for (step of steps(); track step.id) {
+          <li class="flex items-start gap-2.5">
+            <span class="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center">
+              @if (step.status === 'running') {
+                <span class="h-2 w-2 rounded-full bg-blue-500 animate-pulse motion-reduce:animate-none"></span>
+              } @else if (step.status === 'pending') {
+                <span class="h-1.5 w-1.5 rounded-full bg-slate-300 dark:bg-slate-600"></span>
+              } @else {
+                <ply-icon name="check" class="h-3.5 w-3.5 stroke-emerald-600 dark:stroke-emerald-400"></ply-icon>
+              }
+            </span>
+            <div class="min-w-0 flex-1">
+              <p class="m-0! font-medium text-slate-800 dark:text-slate-100">{{ step.title }}</p>
+              @if (step.detail) {
+                <p class="m-0! mt-0.5 leading-relaxed text-slate-500 dark:text-slate-400">{{ step.detail }}</p>
+              }
+            </div>
+          </li>
+        }
+      </ol>
+    }
+    <ng-content />
+  </div>
+}

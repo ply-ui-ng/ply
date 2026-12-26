@@ -15,21 +15,27 @@ export interface LockComponent {
 export interface LockFile {
   version: number;
   components: Record<string, LockComponent>;
+  /** Optional per-project component maps for secondary apps in a monorepo (`--project <name>`). */
+  projects?: Record<string, Record<string, LockComponent>>;
 }
 
 export function hashContent(content: string): string {
   return crypto.createHash('sha256').update(content, 'utf8').digest('hex');
 }
 
-export function readLockFile(): LockFile {
-  const p = lockfilePath();
+function readRawLockFile(cwd = process.cwd()): LockFile {
+  const p = lockfilePath(cwd);
   if (!fs.existsSync(p)) {
     return { version: LOCKFILE_VERSION, components: {} };
   }
   try {
     const parsed = JSON.parse(fs.readFileSync(p, 'utf8'));
     if (parsed && typeof parsed === 'object' && parsed.components) {
-      return { version: parsed.version ?? LOCKFILE_VERSION, components: parsed.components };
+      return {
+        version: parsed.version ?? LOCKFILE_VERSION,
+        components: parsed.components,
+        ...(parsed.projects && typeof parsed.projects === 'object' ? { projects: parsed.projects } : {}),
+      };
     }
   } catch {
     // fall through to a fresh lockfile — better to start clean than crash on a corrupt file
@@ -37,8 +43,38 @@ export function readLockFile(): LockFile {
   return { version: LOCKFILE_VERSION, components: {} };
 }
 
-export function writeLockFile(lock: LockFile): void {
-  fs.writeFileSync(lockfilePath(), JSON.stringify(lock, null, 2) + '\n', 'utf8');
+export function readLockFile(projectScope?: string, cwd = process.cwd()): LockFile {
+  const raw = readRawLockFile(cwd);
+  if (!projectScope) {
+    return raw;
+  }
+  return {
+    version: raw.version,
+    components: { ...(raw.projects?.[projectScope] ?? {}) },
+    projects: raw.projects,
+  };
+}
+
+export function writeLockFile(lock: LockFile, projectScope?: string, cwd = process.cwd()): void {
+  if (!projectScope) {
+    const out: LockFile = {
+      version: lock.version ?? LOCKFILE_VERSION,
+      components: lock.components,
+      ...(lock.projects && Object.keys(lock.projects).length ? { projects: lock.projects } : {}),
+    };
+    fs.writeFileSync(lockfilePath(cwd), JSON.stringify(out, null, 2) + '\n', 'utf8');
+    return;
+  }
+
+  const raw = readRawLockFile(cwd);
+  const projects = { ...(raw.projects ?? {}) };
+  projects[projectScope] = lock.components;
+  const out: LockFile = {
+    version: raw.version ?? LOCKFILE_VERSION,
+    components: raw.components,
+    projects,
+  };
+  fs.writeFileSync(lockfilePath(cwd), JSON.stringify(out, null, 2) + '\n', 'utf8');
 }
 
 /** Record (or overwrite) the installed-file hashes for one component. */

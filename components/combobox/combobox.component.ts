@@ -11,6 +11,7 @@ import {
   forwardRef,
   inject,
   input,
+  model,
   output,
   signal,
   viewChild,
@@ -159,7 +160,10 @@ export class ComboboxComponent implements ControlValueAccessor, OnDestroy {
   readonly isOpen = signal(false);
   readonly query = signal('');
   readonly filterQuery = signal('');
-  readonly selectedValue = signal<string | null>(null);
+  /** Selected option value (`[(value)]` or Signal Forms `[formField]`). */
+  readonly value = model<string | null>(null);
+  /** Alias for `value` preserved for existing consumers. */
+  readonly selectedValue = this.value;
   readonly activeIndex = signal(-1);
 
   readonly listboxId = `ply-combobox-listbox-${comboboxIdCounter}`;

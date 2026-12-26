@@ -25,6 +25,7 @@ import { outputToObservable } from '@angular/core/rxjs-interop';
 @Directive({
   selector: '[ply-drawer]',
   host: {
+    'data-ply-drawer-trigger': '',
     '(click)': 'toggleDrawer()',
     '(keydown.escape)': 'destroyDrawer()',
     '[attr.aria-expanded]': 'drawerOpen()',

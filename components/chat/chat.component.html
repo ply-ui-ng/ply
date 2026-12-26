@@ -46,6 +46,10 @@
     [placeholder]="placeholder()"
     [streaming]="streaming()"
     [disabled]="disabled()"
+    [models]="models()"
+    [(selectedModel)]="selectedModel"
+    [slashCommands]="slashCommands()"
+    (commandSelect)="commandSelect.emit($event)"
     (send)="send.emit($event)"
     (stop)="stop.emit()"></ply-chat-prompt>
   <p class="mb-0! mt-1.5 text-center text-[11px] text-slate-400 dark:text-slate-500">Enter to send · Shift+Enter for a new line</p>

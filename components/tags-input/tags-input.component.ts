@@ -7,6 +7,7 @@ import {
   forwardRef,
   inject,
   input,
+  model,
   output,
   signal,
   viewChild,
@@ -97,7 +98,10 @@ export class TagsInputComponent implements ControlValueAccessor {
   readonly isDisabled = computed(() => this.formDisabled() || this.disabledInput());
 
   readonly inputEl = viewChild<ElementRef<HTMLInputElement>>('tagInput');
-  readonly tags = signal<string[]>([]);
+  /** Active tags array (`[(value)]`, `[(ngModel)]`, or Signal Forms `[formField]`). */
+  readonly value = model<string[]>([]);
+  /** Alias for `value` preserved for existing consumers. */
+  readonly tags = this.value;
   readonly query = signal('');
   readonly isOpen = signal(false);
   readonly activeIndex = signal(0);
